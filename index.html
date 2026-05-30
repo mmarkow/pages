@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Spis stron</title>
+    <style>
+          body {
+                  font-family: Arial, sans-serif;
+                  max-width: 800px;
+                  margin: 40px auto;
+                  padding: 0 20px;
+                  background: #f5f5f5;
+          }
+          h1 { color: #333; }
+          ul { list-style: none; padding: 0; }
+          li {
+                  background: white;
+                  margin: 8px 0;
+                  padding: 12px 16px;
+                  border-radius: 6px;
+                  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+          }
+          li a {
+                  text-decoration: none;
+                  color: #0366d6;
+                  font-size: 1rem;
+          }
+          li a:hover { text-decoration: underline; }
+          #status { color: #888; font-style: italic; }
+        </style>
+  </head>
+  <body>
+      <h1>Spis stron</h1>
+    <p id="status">Wczytywanie listy plik&#243;w...</p>p>
+    <ul id="file-list"></ul>ul>
+  
+    <script>
+          const REPO_OWNER = 'mmarkow';
+          const REPO_NAME = 'pages';
+          const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`;
+
+          fetch(API_URL)
+            .then(res => res.json())
+            .then(files => {
+                      const htmlFiles = files.filter(f =>
+                                  f.type === 'file' &&
+                                  f.name.endsWith('.html') &&
+                                  f.name !== 'index.html'
+                                                             );
+
+                      const list = document.getElementById('file-list');
+                      const status = document.getElementById('status');
+
+                      if (htmlFiles.length === 0) {
+                                  status.textContent = 'Brak plik&#243;w HTML w repozytorium.';
+                                  return;
+                      }
+
+                      status.textContent = `Znaleziono ${htmlFiles.length} plik(&#243;w):`;
+
+                      htmlFiles.forEach(file => {
+                                  const li = document.createElement('li');
+                                  const a = document.createElement('a');
+                                  a.href = file.name;
+                                  a.textContent = file.name;
+                                  li.appendChild(a);
+                                  list.appendChild(li);
+                      });
+            })
+            .catch(err => {
+                      document.getElementById('status').textContent = 'B&#322;&#261;d wczytywania listy plik&#243;w: ' + err.message;
+            });
+    </script>
+  </body>
+</html>html>
+    </script></h1>
+  </body>
+    </style></title>
+  </head>
