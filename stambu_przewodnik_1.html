@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stambuł — Przewodnik 5 dni</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Crimson+Pro:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-pale: #F5EDD5;
+    --ink: #1A1208;
+    --ink-soft: #3D2E0E;
+    --brown: #6B4C1E;
+    --cream: #FAF6ED;
+    --cream-dark: #F0E8D4;
+    --blue-org: #1B4F8A;
+    --green-self: #2D6A4F;
+    --red-warn: #8B2500;
+    --shadow: rgba(26,18,8,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--gold-pale);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(201,168,76,0.18) 0%, transparent 70%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 38px,
+        rgba(201,168,76,0.04) 38px,
+        rgba(201,168,76,0.04) 39px
+      );
+  }
+
+  .header-ornament {
+    font-size: 28px;
+    letter-spacing: 12px;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 300;
+    letter-spacing: 6px;
+    line-height: 1.1;
+    position: relative;
+  }
+
+  .header h1 span {
+    display: block;
+    font-style: italic;
+    font-size: 0.45em;
+    letter-spacing: 14px;
+    color: var(--gold);
+    font-weight: 300;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .header-sub {
+    margin-top: 22px;
+    font-size: 15px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    opacity: 0.8;
+    position: relative;
+  }
+
+  .header-line {
+    width: 120px;
+    height: 1px;
+    background: var(--gold);
+    margin: 24px auto;
+    opacity: 0.5;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 28px 40px;
+    background: var(--ink-soft);
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--cream);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .badge-org { background: var(--blue-org); color: #fff; }
+  .badge-self { background: var(--green-self); color: #fff; }
+  .badge-warn { background: var(--red-warn); color: #fff; }
+
+  /* INTRO BOX */
+  .intro {
+    max-width: 820px;
+    margin: 48px auto;
+    padding: 0 32px;
+  }
+
+  .intro-box {
+    background: var(--cream-dark);
+    border-left: 4px solid var(--gold);
+    padding: 28px 32px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .intro-box h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--brown);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .intro-box p { color: var(--ink-soft); margin-bottom: 8px; }
+  .intro-box p:last-child { margin-bottom: 0; }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 32px 60px;
+  }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 48px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.3;
+  }
+
+  /* DAY CARDS */
+  .day-card {
+    margin-bottom: 32px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px var(--shadow);
+  }
+
+  .day-header {
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .day-header.org { background: var(--blue-org); }
+  .day-header.self { background: var(--green-self); }
+
+  .day-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.25);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .day-title-wrap {}
+
+  .day-type {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+  }
+
+  .day-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .day-body {
+    background: #fff;
+    padding: 28px;
+  }
+
+  /* STOP ITEMS */
+  .stop {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 0 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+
+  .stop:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .stop-icon {
+    font-size: 20px;
+    padding-top: 2px;
+    text-align: center;
+  }
+
+  .stop-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .stop-desc {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+
+  .stop-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .tag {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .tag-free { background: #E8F5E9; color: #2D6A4F; }
+  .tag-ticket { background: #FFF3E0; color: #8B4513; }
+  .tag-closed { background: #FFEBEE; color: #8B0000; }
+  .tag-tip { background: var(--gold-pale); color: var(--brown); }
+  .tag-walk { background: #E3F2FD; color: #1565C0; }
+
+  /* DAY NOTE */
+  .day-note {
+    background: var(--gold-pale);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    font-size: 14.5px;
+    color: var(--brown);
+    display: flex;
+    gap: 10px;
+  }
+
+  .day-note-icon { flex-shrink: 0; }
+
+  /* TIPS SECTION */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .tips-grid { grid-template-columns: 1fr; }
+    .legend { flex-direction: column; align-items: center; }
+  }
+
+  .tip-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  .tip-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--brown);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tip-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .tip-card li {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--cream-dark);
+    display: flex;
+    gap: 8px;
+  }
+
+  .tip-card li:last-child { border-bottom: none; }
+  .tip-card li::before { content: '—'; color: var(--gold); flex-shrink: 0; }
+
+  /* SELF DAYS HIGHLIGHT */
+  .self-intro {
+    background: linear-gradient(135deg, #1C3A2A 0%, #2D6A4F 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .self-intro::before {
+    content: '✦';
+    position: absolute;
+    right: 32px;
+    top: 20px;
+    font-size: 80px;
+    color: rgba(255,255,255,0.05);
+  }
+
+  .self-intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .self-intro p {
+    font-size: 15.5px;
+    opacity: 0.85;
+    line-height: 1.6;
+  }
+
+  /* PRINT */
+  @media print {
+    body { font-size: 13px; }
+    .header { padding: 30px; }
+    .header h1 { font-size: 40px; }
+    .no-print { display: none; }
+    .day-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+    .tips-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* FOOTER */
+  .footer {
+    background: var(--ink);
+    color: rgba(250,246,237,0.5);
+    text-align: center;
+    padding: 28px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-ornament">✦ ✦ ✦</div>
+  <h1>
+    <span>Przewodnik po</span>
+    Stambuł
+  </h1>
+  <div class="header-line"></div>
+  <div class="header-sub">5 dni · Komfortowe zwiedzanie · Dla osoby 70+</div>
+</div>
+
+<div class="legend">
+  <div class="legend-item">
+    <span class="badge badge-org">Z</span>
+    <span>ZORGANIZOWANE — z przewodnikiem</span>
+  </div>
+  <div class="legend-item">
+    <span class="badge badge-self">S</span>
+    <span>SAMODZIELNIE — do wyboru</span>
+  </div>
+  <div class="legend-item">
+    <span class="badge badge-warn">!</span>
+    <span>Ważna uwaga</span>
+  </div>
+</div>
+
+<div class="intro">
+  <div class="intro-box">
+    <h2>📋 Jak korzystać z przewodnika</h2>
+    <p>Plan zakłada, że część wycieczek odbywa się <strong>z organizatorem i przewodnikiem</strong> — te dni są oznaczone niebieskim kolorem. Przynajmniej <strong>2 dni są samodzielne</strong> — te są zielone i zawierają propozycje dostosowane do minimalnego chodzenia.</p>
+    <p>Konkretne daty wycieczek zorganizowanych poznasz od organizatora — wtedy możesz dopasować wolne dni. Wszystkie propozycje samodzielne są łatwe, z dojazdem taksówką i bez długich tras pieszych.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ZORGANIZOWANE -->
+  <div class="section-title">Wycieczki zorganizowane z przewodnikiem</div>
+
+  <!-- DZIEŃ Z1 -->
+  <div class="day-card">
+    <div class="day-header org">
+      <div class="day-number">Z·1</div>
+      <div class="day-title-wrap">
+        <div class="day-type">🔵 Wycieczka zorganizowana</div>
+        <div class="day-title">Serce Starego Miasta — Sultanahmet</div>
+      </div>
+    </div>
+    <div class="day-body">
+
+      <div class="stop">
+        <div class="stop-icon">🕌</div>
+        <div>
+          <div class="stop-name">Hagia Sophia</div>
+          <div class="stop-desc">Jeden z najważniejszych zabytków świata — dawna bazylika, potem meczet, dziś znów czynna jako meczet z dostępem dla turystów. Ogromna przestrzeń, płaskie wejście. Przewodnik objaśni całą historię i symbolikę mozaik. Warto przyjść wcześnie rano — przed 10:00 jest znacznie spokojniej.</div>
+          <div class="stop-tags">
+            <span class="tag tag-ticket">Bilet ~50 EUR</span>
+            <span class="tag tag-tip">Bilety online — bez kolejki</span>
+            <span class="tag tag-walk">Wejście płaskie ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🕌</div>
+        <div>
+          <div class="stop-name">Błękitny Meczet (Sultan Ahmed)</div>
+          <div class="stop-desc">Zaledwie 200 metrów od Hagia Sophia — jeden z najpiękniejszych meczetów na świecie, sławny z ponad 20 000 ręcznie malowanych niebieskich płytek Iznik zdobiących wnętrze. Wejście bezpłatne. Ogród z ławkami wokół — dobry moment na odpoczynek.</div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-tip">Nakrycie głowy dla kobiet</span>
+            <span class="tag tag-walk">Tuż obok Hagia Sophia ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-note">
+        <span class="day-note-icon">💡</span>
+        <span>Oba zabytki są w odległości 200m od siebie — dzień w Sultanahmet jest najmniej wymagający fizycznie ze wszystkich. Między wizytami można usiąść w ogrodzie przy Błękitnym Meczecie.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DZIEŃ Z2 -->
+  <div class="day-card">
+    <div class="day-header org">
+      <div class="day-number">Z·2</div>
+      <div class="day-title-wrap">
+        <div class="day-type">🔵 Wycieczka zorganizowana</div>
+        <div class="day-title">Bazary i Most — tętniące serce miasta</div>
+      </div>
+    </div>
+    <div class="day-body">
+
+      <div class="stop">
+        <div class="stop-icon">🧱</div>
+        <div>
+          <div class="stop-name">Meczet Sulejmana (Süleymaniye)</div>
+          <div class="stop-desc">Jeden z najwyżej ocenianych meczetów w Stambule (4,9/5). Zbudowany przez legendarnego architekta Mimara Sinana, spokojniejszy i mniej tłoczny niż Błękitny Meczet. Przepiękny taras z widokiem na Złoty Róg i panoramę miasta. Warto tu usiąść i delektować się widokiem.</div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-tip">Mniej turystów niż Blue Mosque</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🌶️</div>
+        <div>
+          <div class="stop-name">Bazar Egipski (Korzenny / Mısır Çarşısı)</div>
+          <div class="stop-desc">Znacznie mniejszy i łatwiejszy do poruszania się niż Wielki Bazar — jeden budynek z główną aleją. Zapachy przypraw, herbat, suszonych owoców, lokum i miodów. Przy wyjściu nabrzeże Eminönü z widokiem na Bosfor i kultowe stoiska z makarelami na grilu. Czynny 7 dni w tygodniu.</div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-tip">Dobry zakup: herbata Çay i lokum</span>
+            <span class="tag tag-walk">Jeden poziom ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🌉</div>
+        <div>
+          <div class="stop-name">Most Galata</div>
+          <div class="stop-desc">Ikoniczny most łączący Eminönü z dzielnicą Karaköy — górą spacerują przechodnie i rybacy z wędkami, dołem ciągną się restauracje rybne z widokiem na wodę. Widok na Bosfor, minarety i statki jest absolutnie niezapomniany. Można tu usiąść na lunch lub kolację pod mostem.</div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-tip">Restauracje pod mostem — lokalne ryby</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🛍️</div>
+        <div>
+          <div class="stop-name">Wielki Bazar (Kapalıçarşı)</div>
+          <div class="stop-desc">Jeden z największych i najstarszych krytych targowisk na świecie — ponad 4000 sklepów z biżuterią, dywanami, ceramiką, skórą i pamiątkami. Z przewodnikiem znacznie łatwiej się nie zgubić. Nawet krótka godzinna wizyta daje poczucie klimatu. <strong>Uwaga: zamknięty w niedzielę!</strong></div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-closed">Zamknięty w niedzielę!</span>
+            <span class="tag tag-tip">Ceny do negocjacji</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DZIEŃ Z3 -->
+  <div class="day-card">
+    <div class="day-header org">
+      <div class="day-number">Z·3</div>
+      <div class="day-title-wrap">
+        <div class="day-type">🔵 Wycieczka zorganizowana</div>
+        <div class="day-title">Bosfor i Europejska Strona</div>
+      </div>
+    </div>
+    <div class="day-body">
+
+      <div class="stop">
+        <div class="stop-icon">⛵</div>
+        <div>
+          <div class="stop-name">Rejs po Bosforze</div>
+          <div class="stop-desc">Jeden z najlepszych sposobów na zwiedzanie Stambułu dla osób z ograniczoną mobilnością — siedzi się wygodnie na statku i ogląda panoramę obu kontynentów. Po drodze widać pałace, forty, wsie rybackie i mosty. Szczególnie piękne przy zachodzie słońca.</div>
+          <div class="stop-tags">
+            <span class="tag tag-tip">Siedzące zwiedzanie — idealne dla 70+</span>
+            <span class="tag tag-ticket">Bilet przez organizatora</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🕌</div>
+        <div>
+          <div class="stop-name">Ortaköy — meczet nad Bosforem</div>
+          <div class="stop-desc">Bajkowy meczet Büyük Mecidiye stoi niemal nad samą wodą, z mostem Bosforskim w tle — to jedna z najpiękniejszych i najczęściej fotografowanych scen w całym Stambule. Wokół tętniąca dzielnica z kawiarniami, street foodem (słynne kumpir — ziemniaki z różnymi farszami) i widokiem na Bosfor.</div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-tip">Kumpir — lokalna specjalność</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🏙️</div>
+        <div>
+          <div class="stop-name">Plac Taksim</div>
+          <div class="stop-desc">Centrum nowoczesnego Stambułu — wielki plac z Pomnikiem Republiki i słynną aleją İstiklal Caddesi prowadzącą w dół do Galaty. Można spacerować aleją (jest też historyczny tramwaj), siedzieć w kawiarniach i obserwować miasto. Łatwy dojazd metrem M2.</div>
+          <div class="stop-tags">
+            <span class="tag tag-free">Wejście bezpłatne</span>
+            <span class="tag tag-tip">Tramwaj nostalgiczny po İstiklal</span>
+            <span class="tag tag-walk">Metro M2 / taksówka ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-note">
+        <span class="day-note-icon">💡</span>
+        <span>Rejs po Bosforze jest szczególnie rekomendowany — siedzące zwiedzanie jest idealne przy ograniczonej mobilności. Dzień na wodzie to jeden z najpiękniejszych w Stambule.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAMODZIELNE -->
+  <div class="section-title">Dni samodzielne — propozycje</div>
+
+  <div class="self-intro">
+    <h2>2 dni do Twojej dyspozycji ✦</h2>
+    <p>Poniżej dwie gotowe propozycje na dni, gdy nie ma wycieczki zorganizowanej. Każda jest przemyślana pod kątem minimalnego chodzenia — dojazd taksówką (aplikacja <strong>BiTaksi</strong>), wejścia płaskie lub z windą, możliwość odpoczynku w środku. Możesz też łączyć punkty z obu dni według własnego rytmu.</p>
+  </div>
+
+  <!-- DZIEŃ S1 -->
+  <div class="day-card">
+    <div class="day-header self">
+      <div class="day-number">S·1</div>
+      <div class="day-title-wrap">
+        <div class="day-type">🟢 Dzień samodzielny — Propozycja A</div>
+        <div class="day-title">Podziemna magia i pałac nad wodą</div>
+      </div>
+    </div>
+    <div class="day-body">
+
+      <div class="stop">
+        <div class="stop-icon">🏛️</div>
+        <div>
+          <div class="stop-name">Cysterna Bazylika (Yerebatan Sarnıcı)</div>
+          <div class="stop-desc">Jedna z największych niespodzianek Stambułu — podziemny zbiornik na wodę z VI w., wypełniony majestatycznymi kolumnami i mistycznym podświetleniem. W środku jest płasko, klimatyzacja, można usiąść. Wejście po schodach w dół (ok. 50 stopni). <strong>Zaledwie 50 metrów od Hagia Sophia.</strong> Wieczorna sesja 19:30–22:00 jest mniej zatłoczona i bardzo klimatyczna.</div>
+          <div class="stop-tags">
+            <span class="tag tag-ticket">Bilet ~30 EUR</span>
+            <span class="tag tag-tip">Czynna do 22:00 — wieczór mniej tłoczny</span>
+            <span class="tag tag-walk">Klimatyzacja w środku ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🏰</div>
+        <div>
+          <div class="stop-name">Pałac Dolmabahçe</div>
+          <div class="stop-desc">Przepiękna rezydencja osmańska nad samym Bosforem, zbudowana w stylu europejskiego baroku — największy pałac w Turcji. Wnętrza robią wrażenie: ogromne kryształowe żyrandole, bogato zdobione komnaty, widok na Bosfor. Zwiedzanie z audioprzewodnikiem w swoim tempie — można się zatrzymywać kiedy się chce. <strong>Zamknięty w poniedziałki!</strong></div>
+          <div class="stop-tags">
+            <span class="tag tag-ticket">Bilet ~38 EUR</span>
+            <span class="tag tag-closed">Zamknięty w poniedziałki!</span>
+            <span class="tag tag-tip">Audiodprzewodnik w j. polskim dostępny</span>
+            <span class="tag tag-walk">Dojazd taksówką pod wejście ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-note">
+        <span class="day-note-icon">🚖</span>
+        <span>Transport: taksówka (BiTaksi/Uber) bezpośrednio pod wejście do każdego miejsca. Od Cysterny do Dolmabahçe ok. 15–20 min jazdy. Między wizytami dobra opcja to lunch w restauracji przy Bosforze w dzielnicy Beşiktaş.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DZIEŃ S2 -->
+  <div class="day-card">
+    <div class="day-header self">
+      <div class="day-number">S·2</div>
+      <div class="day-title-wrap">
+        <div class="day-type">🟢 Dzień samodzielny — Propozycja B</div>
+        <div class="day-title">Starożytności i widok z wieży</div>
+      </div>
+    </div>
+    <div class="day-body">
+
+      <div class="stop">
+        <div class="stop-icon">🏺</div>
+        <div>
+          <div class="stop-name">Muzeum Archeologiczne</div>
+          <div class="stop-desc">Jeden z największych zbiorów starożytności na świecie, tuż obok Topkapi (osobne wejście). Klimatyzowane sale, ławki przy eksponatach — można siedzieć i oglądać. Absolutna gwiazda to <strong>Sarkofag Aleksandra Macedońskiego</strong> — arcydzieło hellenistycznej rzeźby. Czynne do 21:00 — dobry wybór na chłodniejszą porę dnia.</div>
+          <div class="stop-tags">
+            <span class="tag tag-ticket">Bilet ~15–20 EUR</span>
+            <span class="tag tag-tip">Czynne do 21:00 — po sjeście świetnie</span>
+            <span class="tag tag-walk">Klimatyzacja, ławki wewnątrz ♿</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🏯</div>
+        <div>
+          <div class="stop-name">Pałac Topkapi (jeśli nie był w planie zorg.)</div>
+          <div class="stop-desc">Ogromny kompleks pałacowy osmańskich sułtanów — wielkie dziedzińce, skarbiec, pawilon z relikwiami islamu i piękny Harem. Samodzielnie z audioprzewodnikiem — można chodzić w swoim tempie i pominąć odległe skrzydła. Najważniejsze to skarbiec i widok na Bosfor. <strong>Zamknięty we wtorki!</strong></div>
+          <div class="stop-tags">
+            <span class="tag tag-ticket">Bilet ~50 EUR + Harem osobno</span>
+            <span class="tag tag-closed">Zamknięty we wtorki!</span>
+            <span class="tag tag-tip">Audioprzewodnik dostępny na miejscu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <div class="stop-icon">🗼</div>
+        <div>
+          <div class="stop-name">Wieża Galata (opcjonalnie — wieczorem)</div>
+          <div class="stop-desc">Średniowieczna wieża genueńska z windą na taras widokowy 360° — niesamowity widok na Bosfor, Złoty Róg i miasto. Wyjątkowa o zachodzie słońca i wieczorem. <strong>Uwaga: okoliczne uliczki są bardzo strome</strong> — dojazd taksówką bezpośrednio pod wejście do wieży, nie pieszo z dołu.</div>
+          <div class="stop-tags">
+            <span class="tag tag-ticket">Bilet ~15 EUR</span>
+            <span class="tag tag-tip">Winda na taras — brak schodów ♿</span>
+            <span class="tag tag-warn">Taksówka pod samą wieżę — nie spacerować z dołu!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-note">
+        <span class="day-note-icon">🌙</span>
+        <span>Muzeum Archeologiczne jest czynne do 21:00 — jeśli jest upał, warto ominąć sjestę i wejść do muzeum po 15:00 lub 16:00, gdy temperatury opadają. Wieżę Galata najpiękniej odwiedzić ok. godziny przed zachodem słońca.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="section-title">Praktyczne wskazówki</div>
+
+  <div class="tips-grid">
+
+    <div class="tip-card">
+      <h3>🚖 Transport</h3>
+      <ul>
+        <li>BiTaksi lub Uber — rezerwuj taksówki z aplikacji, bezpieczniej</li>
+        <li>Tramwaj T1 — Sultanahmet ↔ Eminönü, wygodny i tani</li>
+        <li>Metro M2 — do Taksim szybko i bez tłoku</li>
+        <li>Nigdy nie chodź stromymi uliczkami Galaty — zawsze taksówka</li>
+        <li>Poprosić hotel o pomoc z aplikacją BiTaksi — warto mieć z góry</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <h3>🎫 Bilety i kolejki</h3>
+      <ul>
+        <li>Museum Pass Istanbul (~55 EUR) — obejmuje wiele atrakcji</li>
+        <li>Cysterna Bazylika, Topkapi — bilety online (yerebatan.com)</li>
+        <li>Unikać godzin 10:00–14:00 — wtedy największy tłok</li>
+        <li>Wyjście rano ok. 8:30–9:00 daje spokój i chłód</li>
+        <li>Hagia Sophia — przybyć przed 9:00, przed grupami wyciecz.</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <h3>🌡️ Komfort i zdrowie</h3>
+      <ul>
+        <li>Stambuł latem bywa bardzo gorący — sjesta 13:00–16:00</li>
+        <li>Zawsze mieć wodę — kupować w butelkach (ok. 5–10 TL)</li>
+        <li>Kapelusz i lekkie ubranie z długim rękawem do meczetów</li>
+        <li>Wygodne buty na płaskiej podeszwie — kluczowe</li>
+        <li>Apteki (eczane) są wszędzie — niebieski krzyż na znaku</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <h3>🕌 W meczetach</h3>
+      <ul>
+        <li>Zdjąć buty przy wejściu — wziąć torbę lub worek na buty</li>
+        <li>Kobiety nakrycie głowy — mały szal wystarczy</li>
+        <li>Ramiona i kolana zakryte — dla obu płci</li>
+        <li>Nie wchodzić w czasie modlitwy (azan) — ok. 15–20 min przerwy</li>
+        <li>Hagia Sophia — muzułmanie modlą się na dywanie, reszta obejście</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <h3>🍽️ Jedzenie i herbata</h3>
+      <ul>
+        <li>Śniadanie tureckie (kahvaltı) — niezapomniane doświadczenie</li>
+        <li>Herbata çay — podawana wszędzie, w szklankach w talii</li>
+        <li>Ryba z grila na nabrzeżu Eminönü — kultowy street food</li>
+        <li>Restauracja Matbah przy Topkapi — kuchnia osmańska, polecana</li>
+        <li>Kumpir w Ortaköy — ziemniak z farszem, lokalny specjał</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <h3>💰 Pieniądze</h3>
+      <ul>
+        <li>Waluta: lira turecka (TL) — bankomaty wszędzie dostępne</li>
+        <li>Biletów często nie kupić w TL — rozliczenie w EUR lub kartą</li>
+        <li>Karty kredytowe akceptowane wszędzie poza bazarami</li>
+        <li>Na bazarach — zawsze negocjować, pierwsza cena to max</li>
+        <li>Napiwki: ok. 10–15% w restauracjach</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- EMERGENCY -->
+  <div style="margin-top:32px; background:#fff; border-radius:10px; padding:24px; box-shadow:0 2px 12px var(--shadow);">
+    <h3 style="font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--brown); margin-bottom:14px;">📞 Ważne numery</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:15px; color:var(--ink-soft);">
+      <div><strong>Pogotowie:</strong> 112</div>
+      <div><strong>Policja:</strong> 155</div>
+      <div><strong>Ambasada PL w Ankarze:</strong> +90 312 441 38 68</div>
+      <div><strong>Konsulat PL w Stambule:</strong> +90 212 252 90 03</div>
+      <div><strong>BiTaksi (taksówki):</strong> aplikacja mobilna</div>
+      <div><strong>Linia turystyczna:</strong> +90 212 518 87 54</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Stambuł · Przewodnik dla osoby 70+ · Plan 5 dni
+</div>
+
+</body>
+</html>

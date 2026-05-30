@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stambuł — Mapa do druku (OpenStreetMap)</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Cormorant+Garamond:wght@300;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: #f5f0e8;
+    color: #1a1208;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 5mm;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .page {
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 287mm !important;
+      height: 200mm !important;
+    }
+    #map {
+      height: 200mm !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sidebar { height: 200mm !important; overflow: hidden; }
+    .leaflet-control-zoom { display: none !important; }
+  }
+
+  .no-print {
+    background: #1a1208;
+    color: #f5f0e8;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 15px;
+  }
+
+  .no-print button {
+    background: #C9A84C;
+    color: #1a1208;
+    border: none;
+    padding: 9px 22px;
+    font-size: 15px;
+    font-family: 'Crimson Pro', serif;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .no-print button:hover { background: #E8C97A; }
+
+  .no-print .hint {
+    font-size: 12px;
+    opacity: 0.6;
+    margin-left: auto;
+  }
+
+  .page {
+    width: 297mm;
+    height: 210mm;
+    margin: 20px auto;
+    background: #fff;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+    display: grid;
+    grid-template-columns: 1fr 210px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* MAP */
+  #map {
+    width: 100%;
+    height: 210mm;
+    z-index: 1;
+  }
+
+  /* Custom marker styles */
+  .marker-org {
+    background: #1B4F8A;
+    color: #fff;
+    border: 2.5px solid #fff;
+    border-radius: 50%;
+    width: 28px !important;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+
+  .marker-self {
+    background: #2D6A4F;
+    color: #fff;
+    border: 2.5px solid #fff;
+    border-radius: 50%;
+    width: 28px !important;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: #1A1208;
+    color: #FAF6ED;
+    padding: 14px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    height: 210mm;
+    z-index: 10;
+    position: relative;
+  }
+
+  .sidebar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #C9A84C;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .sidebar-subtitle {
+    font-size: 10px;
+    color: rgba(250,246,237,0.4);
+    letter-spacing: 1px;
+    margin-bottom: 9px;
+    margin-top: 3px;
+  }
+
+  .legend-head {
+    font-size: 9.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(250,246,237,0.45);
+    margin-bottom: 4px;
+    margin-top: 6px;
+  }
+
+  .place-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.055);
+  }
+
+  .place-item:last-child { border-bottom: none; }
+
+  .place-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-family: Arial, sans-serif;
+  }
+
+  .num-org { background: #1B4F8A; color: #fff; }
+  .num-self { background: #2D6A4F; color: #fff; }
+
+  .place-text { flex: 1; min-width: 0; }
+
+  .place-name {
+    font-size: 12px;
+    color: #FAF6ED;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .place-note {
+    font-size: 9.5px;
+    color: rgba(250,246,237,0.45);
+    line-height: 1.3;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(201,168,76,0.22);
+    margin: 7px 0;
+  }
+
+  .tips-block {
+    padding-top: 5px;
+  }
+
+  .tip-line {
+    font-size: 9.5px;
+    color: rgba(250,246,237,0.55);
+    line-height: 1.55;
+    display: flex;
+    gap: 5px;
+  }
+
+  .tip-line::before { content: '·'; color: #C9A84C; flex-shrink: 0; }
+
+  .footer-bar {
+    margin-top: auto;
+    padding-top: 7px;
+    border-top: 1px solid rgba(201,168,76,0.18);
+    font-size: 8.5px;
+    color: rgba(250,246,237,0.28);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Leaflet popup overrides */
+  .leaflet-popup-content-wrapper {
+    border-radius: 6px;
+    font-family: 'Crimson Pro', Georgia, serif;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    border: none;
+  }
+
+  .popup-org .leaflet-popup-content-wrapper { border-top: 3px solid #1B4F8A; }
+  .popup-self .leaflet-popup-content-wrapper { border-top: 3px solid #2D6A4F; }
+
+  .popup-content h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1a1208;
+  }
+
+  .popup-content .popup-type {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .popup-type.org { color: #1B4F8A; }
+  .popup-type.self { color: #2D6A4F; }
+
+  .popup-content p {
+    font-size: 12.5px;
+    color: #444;
+    line-height: 1.5;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <span>📄 Mapa Stambułu — OpenStreetMap · Format A4 poziomo</span>
+  <button onclick="printMap()">🖨️ Drukuj mapę</button>
+  <span class="hint">Zalecane: Chrome/Edge · Margines 5mm · Poziomo</span>
+</div>
+
+<div class="page">
+  <div id="map"></div>
+
+  <div class="sidebar">
+    <div class="sidebar-title">Stambuł</div>
+    <div class="sidebar-subtitle">Plan zwiedzania · 5 dni</div>
+
+    <div class="legend-head">🔵 Wycieczki zorganizowane</div>
+
+    <div class="place-item">
+      <span class="place-num num-org">1</span>
+      <div class="place-text">
+        <div class="place-name">Hagia Sophia</div>
+        <div class="place-note">Bilety online, przyjdź przed 9:00</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">2</span>
+      <div class="place-text">
+        <div class="place-name">Błękitny Meczet</div>
+        <div class="place-note">Bezpłatny, 200m od Hagia Sophia</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">6</span>
+      <div class="place-text">
+        <div class="place-name">Wielki Bazar</div>
+        <div class="place-note">Zamknięty w niedzielę!</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">7</span>
+      <div class="place-text">
+        <div class="place-name">Bazar Egipski</div>
+        <div class="place-note">Czynny 7 dni, Eminönü</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">8</span>
+      <div class="place-text">
+        <div class="place-name">Meczet Sulejmana</div>
+        <div class="place-note">Ocena 4,9/5 · widok na Złoty Róg</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">9</span>
+      <div class="place-text">
+        <div class="place-name">Most Galata</div>
+        <div class="place-note">Restauracje rybne pod mostem</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">11</span>
+      <div class="place-text">
+        <div class="place-name">Ortaköy</div>
+        <div class="place-note">Meczet nad Bosforem, street food</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-org">12</span>
+      <div class="place-text">
+        <div class="place-name">Plac Taksim</div>
+        <div class="place-note">Metro M2 / taksówka</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="legend-head">🟢 Dni samodzielne</div>
+
+    <div class="place-item">
+      <span class="place-num num-self">3</span>
+      <div class="place-text">
+        <div class="place-name">Cysterna Bazylika</div>
+        <div class="place-note">Klimat., wieczór mniej tłoczny</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-self">4</span>
+      <div class="place-text">
+        <div class="place-name">Pałac Topkapi</div>
+        <div class="place-note">Zamknięty we wtorki!</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-self">5</span>
+      <div class="place-text">
+        <div class="place-name">Muzeum Archeol.</div>
+        <div class="place-note">Czynne do 21:00, klimatyzacja</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-self">10</span>
+      <div class="place-text">
+        <div class="place-name">Pałac Dolmabahçe</div>
+        <div class="place-note">Zamknięty w poniedziałki!</div>
+      </div>
+    </div>
+
+    <div class="place-item">
+      <span class="place-num num-self">13</span>
+      <div class="place-text">
+        <div class="place-name">Wieża Galata</div>
+        <div class="place-note">Winda · taksówka pod wejście!</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="tips-block">
+      <div class="legend-head" style="margin-bottom:4px;">⚡ Ważne</div>
+      <div class="tip-line">Taksówki: aplikacja BiTaksi</div>
+      <div class="tip-line">Museum Pass — oszczędność na biletach</div>
+      <div class="tip-line">Unikaj godzin 10:00–14:00</div>
+      <div class="tip-line">W meczetach: nakrycie głowy, zdejmij buty</div>
+      <div class="tip-line">Pogotowie: 112 · Policja: 155</div>
+      <div class="tip-line">Konsulat PL: +90 212 252 90 03</div>
+    </div>
+
+    <div class="footer-bar">
+      © OpenStreetMap contributors · Stambuł 5 dni · 70+
+    </div>
+  </div>
+</div>
+
+<script>
+// Initialize map centered on Istanbul old city
+const map = L.map('map', {
+  center: [41.0082, 28.978],
+  zoom: 14,
+  zoomControl: true,
+  attributionControl: true
+});
+
+// OpenStreetMap tile layer
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  maxZoom: 19
+}).addTo(map);
+
+// Create custom div icon
+function makeIcon(num, type) {
+  const cls = type === 'org' ? 'marker-org' : 'marker-self';
+  return L.divIcon({
+    className: '',
+    html: `<div class="${cls}">${num}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -16]
+  });
+}
+
+// All places
+const places = [
+  {
+    num: 1, type: 'org',
+    name: 'Hagia Sophia',
+    lat: 41.0086, lng: 28.9800,
+    note: 'Dawna bazylika, dziś meczet. Wejście płaskie ♿. Bilety online — unikaj kolejek. Przyjdź przed 9:00.',
+    warn: ''
+  },
+  {
+    num: 2, type: 'org',
+    name: 'Błękitny Meczet',
+    lat: 41.0054, lng: 28.9768,
+    note: 'Ponad 20 000 niebieskich płytek Iznik. 200m od Hagia Sophia. Bezpłatny wstęp. Ławki w ogrodzie.',
+    warn: ''
+  },
+  {
+    num: 3, type: 'self',
+    name: 'Cysterna Bazylika',
+    lat: 41.0084, lng: 28.9779,
+    note: 'Podziemny zbiornik z VI w., klimatyzacja, płaski teren w środku. Wieczorna sesja 19:30–22:00 mniej zatłoczona.',
+    warn: ''
+  },
+  {
+    num: 4, type: 'self',
+    name: 'Pałac Topkapi',
+    lat: 41.0115, lng: 28.9833,
+    note: 'Ogromny kompleks osmański. Audioprzewodnik dostępny. Skarbiec i widok na Bosfor obowiązkowe.',
+    warn: '⚠️ Zamknięty we wtorki!'
+  },
+  {
+    num: 5, type: 'self',
+    name: 'Muzeum Archeologiczne',
+    lat: 41.0117, lng: 28.9813,
+    note: 'Tuż obok Topkapi. Klimatyzowane sale, ławki przy eksponatach. Sarkofag Aleksandra — arcydzieło.',
+    warn: 'Czynne do 21:00'
+  },
+  {
+    num: 6, type: 'org',
+    name: 'Wielki Bazar',
+    lat: 41.0107, lng: 28.9680,
+    note: 'Ponad 4000 sklepów. Z przewodnikiem znacznie łatwiej. Dywany, ceramika, biżuteria, przyprawy.',
+    warn: '⚠️ Zamknięty w niedzielę!'
+  },
+  {
+    num: 7, type: 'org',
+    name: 'Bazar Egipski (Korzenny)',
+    lat: 41.0165, lng: 28.9705,
+    note: 'Mniejszy i łatwiejszy niż Wielki Bazar. Herbaty, przyprawy, lokum. Nabrzeże Eminönü obok.',
+    warn: 'Czynny 7 dni w tygodniu'
+  },
+  {
+    num: 8, type: 'org',
+    name: 'Meczet Sulejmana',
+    lat: 41.0160, lng: 28.9640,
+    note: 'Ocena 4,9/5! Proj. Mimar Sinan. Spokojniejszy niż Błękitny Meczet. Taras z widokiem na Złoty Róg.',
+    warn: 'Bezpłatny wstęp'
+  },
+  {
+    num: 9, type: 'org',
+    name: 'Most Galata',
+    lat: 41.0200, lng: 28.9732,
+    note: 'Rybacy na górze, restauracje rybne pod mostem. Widok na Bosfor i minarety. Kultowe miejsce.',
+    warn: 'Czynny całą dobę'
+  },
+  {
+    num: 10, type: 'self',
+    name: 'Pałac Dolmabahçe',
+    lat: 41.0392, lng: 29.0005,
+    note: 'Największy pałac w Turcji, nad Bosforem. Audioprzewodnik. Ogromne żyrandole, bogato zdobione komnaty.',
+    warn: '⚠️ Zamknięty w poniedziałki!'
+  },
+  {
+    num: 11, type: 'org',
+    name: 'Ortaköy — meczet nad Bosforem',
+    lat: 41.0472, lng: 29.0270,
+    note: 'Bajkowy meczet z mostem Bosforskim w tle. Najpiękniejsza fotografia Stambułu. Street food: kumpir.',
+    warn: 'Bezpłatny wstęp'
+  },
+  {
+    num: 12, type: 'org',
+    name: 'Plac Taksim',
+    lat: 41.0370, lng: 28.9851,
+    note: 'Centrum nowoczesnego Stambułu. Aleja İstiklal z tramwajem nostalgicznym. Metro M2 bezpośrednio.',
+    warn: 'Metro M2'
+  },
+  {
+    num: 13, type: 'self',
+    name: 'Wieża Galata',
+    lat: 41.0256, lng: 28.9741,
+    note: 'Winda na taras 360° z widokiem na Bosfor i Złoty Róg. Przyjechać TAKSÓWKĄ — okolice strome!',
+    warn: '⚠️ Tylko taksówką pod wejście!'
+  }
+];
+
+// Add markers
+places.forEach(p => {
+  const icon = makeIcon(p.num, p.type);
+  const typeLabel = p.type === 'org'
+    ? '<span class="popup-type org">🔵 Wycieczka zorganizowana</span>'
+    : '<span class="popup-type self">🟢 Dzień samodzielny</span>';
+  const warnHtml = p.warn
+    ? `<p style="margin-top:5px; font-size:11px; color:${p.type==='org'?'#8B0000':'#2D6A4F'};">${p.warn}</p>`
+    : '';
+
+  const popupHtml = `
+    <div class="popup-content">
+      ${typeLabel}
+      <h3>${p.name}</h3>
+      <p>${p.note}</p>
+      ${warnHtml}
+    </div>`;
+
+  const popupClass = p.type === 'org' ? 'popup-org' : 'popup-self';
+
+  L.marker([p.lat, p.lng], { icon })
+    .addTo(map)
+    .bindPopup(popupHtml, { className: popupClass, maxWidth: 240 });
+});
+
+// Fit bounds to all markers with padding
+const bounds = L.latLngBounds(places.map(p => [p.lat, p.lng]));
+map.fitBounds(bounds, { padding: [30, 30] });
+
+function printMap() {
+  window.print();
+}
+</script>
+</body>
+</html>
