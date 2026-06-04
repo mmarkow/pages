@@ -1,0 +1,458 @@
+<!-- Przewodnik weekendowy: Jeseníky - Velké Losiny, Pradziad, Rešovské vodopády -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przewodnik · Jeseníky — Velké Losiny, Pradziad, Rešovské vodopády</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,400&family=Spectral:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#f1e9da;
+    --paper-2:#f8f2e7;
+    --ink:#23291f;
+    --forest:#2a3f2e;
+    --forest-2:#37503b;
+    --moss:#6d8159;
+    --amber:#bd6526;
+    --amber-soft:#d98a4e;
+    --stone:#8d8472;
+    --line:#d9cdb6;
+    --shadow:0 18px 40px -22px rgba(35,41,31,.55);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Spectral",Georgia,serif;
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(109,129,89,.10), transparent 42%),
+      radial-gradient(circle at 86% 8%, rgba(189,101,38,.08), transparent 38%);
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:"Fraunces","Fraunces",Georgia,serif;font-weight:600;line-height:1.05;}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px;}
+  .eyebrow{
+    font-family:"Spectral",serif;font-weight:600;
+    text-transform:uppercase;letter-spacing:.34em;font-size:.72rem;
+    color:var(--amber);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;min-height:86vh;display:flex;align-items:flex-end;
+    color:#f6efe2;overflow:hidden;
+  }
+  .hero__bg{position:absolute;inset:0;background:#1c2a20;}
+  .hero__bg img{width:100%;height:100%;object-fit:cover;opacity:.62;filter:saturate(1.05) contrast(1.02);}
+  .hero__veil{position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(20,30,22,.30) 0%, rgba(20,30,22,.20) 38%, rgba(24,33,24,.86) 100%);}
+  .hero__inner{position:relative;z-index:2;width:100%;padding:0 0 56px;}
+  .hero h1{font-size:clamp(3.2rem,11vw,7.6rem);font-weight:900;letter-spacing:-.02em;margin:.1em 0 .12em;}
+  .hero h1 em{font-style:italic;font-weight:400;color:var(--amber-soft);}
+  .hero__sub{font-size:clamp(1.05rem,2.4vw,1.5rem);font-weight:300;letter-spacing:.02em;color:#efe6d6;max-width:36ch;}
+  .hero .eyebrow{color:var(--amber-soft);}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;}
+  .chip{
+    font-family:"Spectral",serif;font-size:.82rem;letter-spacing:.04em;
+    padding:7px 14px;border:1px solid rgba(246,239,226,.4);border-radius:100px;
+    backdrop-filter:blur(3px);background:rgba(20,30,22,.25);
+  }
+  .scrollcue{position:absolute;right:22px;bottom:26px;z-index:3;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:#e9dfce;opacity:.8;writing-mode:vertical-rl;}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:64px 0;}
+  .lede{font-size:1.22rem;font-weight:300;max-width:60ch;color:#3a4234;}
+  .rule{height:1px;background:var(--line);border:0;margin:0;}
+  .sectionhead{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:6px;}
+  .sectionhead h2{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.01em;margin:.12em 0;}
+  .daytag{
+    font-family:"Fraunces",serif;font-weight:600;font-size:.8rem;color:var(--paper-2);
+    background:var(--forest);padding:5px 12px;border-radius:6px;letter-spacing:.06em;white-space:nowrap;
+  }
+
+  /* ---------- CARDS / GRID ---------- */
+  .card{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:16px;
+    padding:24px 26px;box-shadow:var(--shadow);
+  }
+  .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+  /* ---------- PHOTOS ---------- */
+  figure{margin:0;}
+  .photo{
+    position:relative;border-radius:16px;overflow:hidden;background:#cabfa6;
+    box-shadow:var(--shadow);border:1px solid var(--line);
+  }
+  .photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1);}
+  .photo:hover img{transform:scale(1.045);}
+  .photo--tall{aspect-ratio:4/5;}
+  .photo--wide{aspect-ratio:16/10;}
+  .photo--sq{aspect-ratio:1/1;}
+  .photo figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;
+    background:linear-gradient(transparent, rgba(20,28,20,.78));
+    color:#f4ecdd;font-size:.86rem;letter-spacing:.02em;
+  }
+  .credit{font-size:.66rem;color:var(--stone);margin-top:6px;letter-spacing:.03em;}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{list-style:none;margin:18px 0 0;padding:0;position:relative;}
+  .timeline:before{content:"";position:absolute;left:78px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  @media(max-width:560px){.timeline:before{left:54px;}}
+  .timeline li{position:relative;display:grid;grid-template-columns:70px 1fr;gap:22px;padding:0 0 22px;}
+  @media(max-width:560px){.timeline li{grid-template-columns:46px 1fr;gap:16px;}}
+  .t-time{font-family:"Fraunces",serif;font-weight:600;font-size:.92rem;color:var(--amber);text-align:right;padding-top:2px;}
+  .t-body{position:relative;padding-left:24px;}
+  .t-body:before{content:"";position:absolute;left:-2px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--forest);border:3px solid var(--paper-2);box-shadow:0 0 0 1px var(--line);}
+  @media(max-width:560px){.t-body:before{left:-1px;}}
+  .t-title{font-family:"Fraunces",serif;font-weight:600;font-size:1.05rem;}
+  .t-desc{font-size:.96rem;color:#3c4435;margin-top:2px;}
+
+  /* ---------- MAP ---------- */
+  .map{height:380px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);z-index:0;}
+  .map--big{height:430px;}
+  .leaflet-container{font-family:"Spectral",serif;background:#dfeae0;}
+  .maplabel{font-family:"Fraunces",serif;font-weight:600;font-size:.74rem;background:var(--paper-2);
+    padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .maplabel.start{color:var(--forest);}
+  .maplabel.peak{color:var(--amber);}
+  .mapnote{font-size:.8rem;color:var(--stone);margin-top:8px;font-style:italic;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:middle;margin:0 4px 0 7px;border:1px solid rgba(0,0,0,.25);}
+  .sw.red{background:#d6322b;}
+  .sw.blue{background:#2b62c4;}
+
+  /* ---------- NOTES ---------- */
+  .notes{margin:18px 0 0;padding:0;list-style:none;}
+  .notes li{position:relative;padding:6px 0 6px 24px;border-bottom:1px dashed var(--line);font-size:.96rem;color:#3c4435;}
+  .notes li:last-child{border-bottom:0;}
+  .notes li:before{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:2px;background:var(--amber);transform:rotate(45deg);}
+  .flag{background:rgba(189,101,38,.10);border-left:3px solid var(--amber);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.95rem;margin-top:16px;}
+  .flag strong{font-family:"Fraunces",serif;}
+
+  .twocol{columns:2;column-gap:34px;}
+  @media(max-width:640px){.twocol{columns:1;}}
+  .twocol li{break-inside:avoid;}
+
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;color:var(--stone);margin-top:10px;}
+  .meta-row b{color:var(--forest-2);font-family:"Fraunces",serif;font-weight:600;}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:760px){.gallery{grid-template-columns:1fr 1fr;}}
+  @media(max-width:460px){.gallery{grid-template-columns:1fr;}}
+
+  footer{background:var(--forest);color:#e9dfce;padding:48px 0 60px;margin-top:30px;}
+  footer a{color:var(--amber-soft);}
+  footer .eyebrow{color:var(--amber-soft);}
+
+  /* reveal animation */
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+</style>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero__bg">
+    <img alt="Pradziad — szczyt Jeseników" src="https://lh3.googleusercontent.com/place-photos/AJRVUZN-ABZV-2pDlDTnTqcK-yLYniWnBz4FhmDqCO7pGPhgMxbULY5CGEsBS-aja4mbNARv2BBn2v1CEmn09lZWoH1wb_mIMufqJgtAekp5Iyr7k2h9Htgzn6wcC8I4T0tczK9LvYyi9Kg72G0Ycg=s4800-w800-h600">
+  </div>
+  <div class="hero__veil"></div>
+  <div class="hero__inner">
+    <div class="wrap">
+      <p class="eyebrow">Przewodnik weekendowy · 6–7 czerwca 2026</p>
+      <h1>Jesen<em>í</em>ky</h1>
+      <p class="hero__sub">Velké Losiny, Pradziad i Rešovské vodopády — dwa dni w czeskich górach, z psem i bez tłumów.</p>
+      <div class="chips">
+        <span class="chip">Baza: Velké Losiny</span>
+        <span class="chip">Pradziad 1491 m</span>
+        <span class="chip">Termy &amp; wodospady</span>
+        <span class="chip">Trasy przyjazne psu</span>
+      </div>
+    </div>
+  </div>
+  <div class="scrollcue">przewiń</div>
+</header>
+
+<!-- ============ INTRO + OVERVIEW MAP ============ -->
+<section class="wrap reveal" id="intro">
+  <p class="eyebrow">Pomysł na weekend</p>
+  <p class="lede">Bazujecie w klimatycznym miasteczku zdrojowym <strong>Velké Losiny</strong>: rano góry pod Pradziadem, po południu prawdziwe termy, wieczorem spacer po parku zdrojowym, a w niedzielę skalny wąwóz Rešovskich wodospadów po drodze do domu. Wszystkie szlaki dobrane tak, by pies przeszedł — bez drabinek i wspinaczek.</p>
+  <div style="height:26px"></div>
+  <div class="grid2">
+    <figure class="photo photo--wide reveal">
+      <img alt="Zamek i miasteczko Velké Losiny" loading="lazy" src="https://lh3.googleusercontent.com/place-photos/AJRVUZN1USA_0SzciUzooyNIsDlonbCEZE0bFPp44ecXCcyTU8-c3lMnxlsa6ZRb1hZjocN9S8K80khRqOfnXhtdLX-W_MT0lr5fO3Eon6oLGaNDCHgLisP0cmDzfKceo7YrD0_L6JjkGcJi288eCg=s4800-w800-h600">
+      <figcaption>Velké Losiny — renesansowy zamek i serce miasteczka<div class="credit">fot. Jiri Turek / Google Maps</div></figcaption>
+    </figure>
+    <div>
+      <div id="map-overview" class="map map--big reveal"></div>
+      <p class="mapnote">Mapa topograficzna: baza w Velkich Losinach oraz dwa cele — Pradziad i Rešovské vodopády. © OpenTopoMap</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ NOCLEG ============ -->
+<section class="wrap reveal" id="nocleg">
+  <p class="eyebrow">Baza noclegowa</p>
+  <div class="sectionhead"><h2>Ubytování Mlýn</h2><span class="daytag">Velké Losiny · ocena 8,5</span></div>
+  <div class="card">
+    <p style="margin-top:4px">Zabytkowy młyn z ogrodem: pokoje rodzinne, wspólna kuchnia, darmowe WiFi i prywatny parking. ~15 min pieszo do term, blisko zamku i muzeum papieru.</p>
+    <div class="meta-row">
+      <span><b>Do Pradziada / Hvězdy</b> ~1 h jazdy drogą dookoła masywu (przez Skřítek i Rýmařov)</span>
+      <span><b>Do term</b> ~15 min pieszo</span>
+    </div>
+    <div class="flag"><strong>Do potwierdzenia u gospodarza:</strong> (1) czy przyjmą psa Waszej wielkości (~20+ kg), (2) czy można zostawić psa samego w pokoju, (3) godzina zameldowania (czy wpuszczą ~14:45).</div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ DZIEŃ 1 — PRADZIAD ============ -->
+<section class="wrap reveal" id="pradziad">
+  <div class="sectionhead">
+    <span class="daytag">Sobota · rano</span>
+    <h2>Pradziad — pierwszy spacer</h2>
+  </div>
+  <p class="lede">Najwyższy szczyt Jeseników (1491 m). Autem dojeżdżacie maksymalnie na parking Ovčárna (~1300 m), dalej łagodnym asfaltem pod wieżę na szczycie. Z domu ruszacie ok. 6:30–7:00, by złapać szlaban o 10:00.</p>
+
+  <div class="grid2" style="margin-top:28px">
+    <figure class="photo photo--tall reveal">
+      <img alt="Pradziad — wieża widokowa i telewizyjna na szczycie" loading="lazy" src="https://lh3.googleusercontent.com/place-photos/AJRVUZNvsJajpc3AyP-P0VVFL0KAqCp1l-4hxbNQchWs0_qDM776KdCbfUsKna0vKTFvNBxP0_pvBesSQkweeZuIX0kY_2jFJOG5U0hTRyhAd755Y0xyFy0sFfarOrWLd9z3s4IHDkpAYhXMbAm5DQ=s4800-w800-h600">
+      <figcaption>Pradziad — charakterystyczna wieża na szczycie<div class="credit">fot. mydvaa denny / Google Maps</div></figcaption>
+    </figure>
+    <div>
+      <div id="map-praded" class="map reveal"></div>
+      <p class="mapnote">Szlak<span class="sw red"></span>czerwony: Ovčárna → rozdroże Pod Pradědem, ostatni odcinek na szczyt<span class="sw blue"></span>niebieski. ~3,5 km, +200 m. Podkład © OpenTopoMap.</p>
+      <ol class="timeline">
+        <li><div class="t-time">09:45</div><div class="t-body"><div class="t-title">Parking Hvězda</div><div class="t-desc">Przy szlabanie kup pozwolenie na wjazd na Ovčárną (~350–450 CZK — sprawdź na miejscu).</div></div></li>
+        <li><div class="t-time">10:00</div><div class="t-body"><div class="t-title">Wjazd na Ovčárną</div><div class="t-desc">Auta w górę o pełnej godzinie, w dół o wpół. Wąska droga, ~15 min.</div></div></li>
+        <li><div class="t-time">10:30</div><div class="t-body"><div class="t-title">Spacer w stronę Pradziada</div><div class="t-desc">Krótko: ~1,5–2 km i powrót. Na szczyt: 3,5 km, ~2–2,5 h w obie strony.</div></div></li>
+        <li><div class="t-time">po</div><div class="t-body"><div class="t-title">Lunch na Ovčárnej</div><div class="t-desc">Hotel Ovčárna lub Kurzovní chata — kilka knajp na górze, tanie piwo.</div></div></li>
+        <li><div class="t-time">13:30<br>/14:30</div><div class="t-body"><div class="t-title">Zjazd w dół</div><div class="t-desc">O wpół godziny. Krótki wariant 13:30; po pełnym szczycie raczej 14:30.</div></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="flag"><strong>Plan B na dojazd:</strong> na Ovčárnej jest ~40 miejsc i w sobotę bywa pełno. Jeśli szlaban nie wpuszcza — auto na Hvězdě i bus wahadłowy (~22 CZK, o pełnej godzinie; pies w kagańcu + dopłata). Dlatego bądźcie raczej bliżej 10:00.</div>
+  <ul class="notes twocol">
+    <li><b>Płatności:</b> parking Hvězda kartą lub gotówką (jest też rezerwacja online z kodem QR).</li>
+    <li>Wjazd na Ovčárną — kartą najpewniej tak, ale miej zapas gotówki w koronach.</li>
+    <li>Na bus i opłatę za psa miej gotówkę (małe kwoty).</li>
+    <li>Na 1491 m bywa zimno i wietrznie — warstwy, woda i miska dla psa.</li>
+    <li>Nie idźcie pieszo drogą Hvězda–Ovčárna — wąska i niebezpieczna.</li>
+  </ul>
+</section>
+
+<hr class="rule">
+
+<!-- ============ DZIEŃ 1 — TERMY + WIECZÓR ============ -->
+<section class="wrap reveal" id="termy">
+  <div class="sectionhead">
+    <span class="daytag">Sobota · popołudnie</span>
+    <h2>Termály Losiny &amp; wieczór w miasteczku</h2>
+  </div>
+
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <p class="lede" style="font-size:1.1rem">Jedyny taki park termalny w Czechach: 9 basenów z prawdziwą siarkową wodą do 36°C, zjeżdżalnie i baseny dla nastolatków oraz świat saun dla dorosłych. Baseny zewnętrzne w czerwcu czynne, otwarte do 20:00.</p>
+      <ol class="timeline">
+        <li><div class="t-time">14:45</div><div class="t-body"><div class="t-title">Zameldowanie w Mlýnie</div><div class="t-desc">Dojazd z Pradziada ~1 h. Legowisko, woda, krótki spacer — pies odpoczywa po górach.</div></div></li>
+        <li><div class="t-time">15:30</div><div class="t-body"><div class="t-title">Spacer do term</div><div class="t-desc">~15 min pieszo z apartamentu.</div></div></li>
+        <li><div class="t-time">15:45</div><div class="t-body"><div class="t-title">Termály Losiny</div><div class="t-desc">~3 h kąpieli. Sauny +100 CZK. W weekend wejścia czasowe — sprawdź przy kasie.</div></div></li>
+        <li><div class="t-time">19:15</div><div class="t-body"><div class="t-title">Kolacja — Restaurace Losín</div><div class="t-desc">Kuchnia czeska, ogródek (pies OK), sob. do 21:30. Na deser knedle owocowe.</div></div></li>
+      </ol>
+    </div>
+    <figure class="photo photo--tall reveal">
+      <img alt="Termály Losiny — park termalny" loading="lazy" src="https://lh3.googleusercontent.com/place-photos/AJRVUZNDMcPjCmKKKlvap3pAYaKMoGtHS6q_hAua1sM_pXuQEqKyF6D4T_DM9ujNsp90VwUmZO5hA2k5Tw1XZGy0BiMjcfpyD4JDRUkV0rg92Vpb0TI3Y-cBipgdn8MBjmB6J3qgcqupnuQIZKMdHvY=s4800-w800-h600">
+      <figcaption>Termály Losiny — baseny z wodą do 36°C<div class="credit">fot. Termály Losiny / Google Maps</div></figcaption>
+    </figure>
+  </div>
+
+  <div style="height:30px"></div>
+  <div class="grid2">
+    <figure class="photo photo--wide reveal">
+      <img alt="Park zdrojowy w Velkich Losinach" loading="lazy" src="https://lh3.googleusercontent.com/place-photos/AJRVUZNkGnrKPkF73M2JnJ2wwNtcxLTxKO4ttJC42xFWpJupXUnKlSka5z_wDRZQU2vFfmg8dNgdZvWHf-jyb7sIaC9KNPmiu5ipBuKiabTfgz3pFXIgw_VxBSnoEySt3RLhOg95rjJg0s1bCH-Uf7viZHasmw=s4800-w800-h600">
+      <figcaption>Lázeňský park — wieczorny spacer z psem<div class="credit">fot. Marie Fraňková / Google Maps</div></figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">Wieczór</p>
+      <p style="margin-top:6px">Wszystko w zasięgu spaceru z apartamentu:</p>
+      <ul class="notes">
+        <li><b>Spacer:</b> Lázeňský park (staw, wieża widokowa), płasko i spokojnie — w sam raz dla psa. Czynny do 20:00.</li>
+        <li><b>Kolacja:</b> Restaurace Losín — kuchnia czeska, ogródek, sob. do 21:30.</li>
+        <li><b>Alternatywy:</b> Istria (pizza z pieca, do 22:00) lub Minipivovar Zlosin (lokalny browar z ogródkiem, do 20:00).</li>
+        <li><b>Na słodko za dnia:</b> Velkolosinské pralinky przy zamku — czynne do 18:00, tylko gotówka.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ DZIEŃ 2 — REŠOVSKÉ VODOPÁDY ============ -->
+<section class="wrap reveal" id="wodospady">
+  <div class="sectionhead">
+    <span class="daytag">Niedziela</span>
+    <h2>Rešovské vodopády &amp; powrót</h2>
+  </div>
+  <p class="lede">Skalny wąwóz rzeki Huntavy z kaskadą wodospadów — najwyższe w Niskim Jeseníku, w Narodowym Rezerwacie Przyrody. Po drodze do domu, a pies przejdzie: są drewniane kładki i schody, bez pionowych drabinek.</p>
+
+  <div class="grid2" style="margin-top:28px">
+    <div>
+      <div id="map-resov" class="map reveal"></div>
+      <p class="mapnote">Szlak<span class="sw red"></span>czerwony: parking Rešov → wodospady, ~1,4 km wzdłuż doliny Huntavy. Podkład © OpenTopoMap.</p>
+      <ol class="timeline">
+        <li><div class="t-time">09:30</div><div class="t-body"><div class="t-title">Śniadanie + wymeldowanie</div><div class="t-desc">Pakowanie, pies do auta.</div></div></li>
+        <li><div class="t-time">10:45</div><div class="t-body"><div class="t-title">Parking w Rešovie</div><div class="t-desc">Bezpłatny żwirowy parking „P – Rešovské vodopády". Nie parkujcie na prywatnych posesjach.</div></div></li>
+        <li><div class="t-time">11:00</div><div class="t-body"><div class="t-title">Szlak wzdłuż wodospadów</div><div class="t-desc">W dół do Fialova mlýna, potem wzdłuż potoku; kładki i schody przez ~200 m wąwóz. ~1,5–2 h, powrót tą samą drogą.</div></div></li>
+        <li><div class="t-time">13:00</div><div class="t-body"><div class="t-title">Lunch</div><div class="t-desc">Restaurace Rešov przy parkingu (ogródek, pies OK). Backup: Rýmařov (~5 km).</div></div></li>
+        <li><div class="t-time">13:45</div><div class="t-body"><div class="t-title">Wyjazd do domu</div><div class="t-desc">Bruntál → Krnov → Opava → granica → Racibórz → Gliwice → Tarnowskie Góry, ~2,5–3 h.</div></div></li>
+      </ol>
+    </div>
+    <figure class="photo photo--tall reveal">
+      <img alt="Rešovské vodopády — wąwóz Huntavy" loading="lazy" src="https://lh3.googleusercontent.com/place-photos/AJRVUZNT1l_mjOpj-Rm3tHLcAkxkOYAF1WppBHCcA9ezJ_dvYCsS_SUjWX-S0UQE72gdWcceyN_i_4Jdg2tOPTMop5rpy4Q4u9SlbqJQgK95UfS46m0LdTPsrOFdyjuNSpWiys_5nBpb7oOUu7cg8CE=s4800-w800-h600">
+      <figcaption>Rešovské vodopády — kaskady w skalnym wąwozie<div class="credit">fot. Rychardo H. / Google Maps</div></figcaption>
+    </figure>
+  </div>
+
+  <ul class="notes twocol">
+    <li><b>Rezerwat (NPR):</b> pies na smyczy, trzymajcie się szlaku, bez kąpieli w kotłach pod wodospadami.</li>
+    <li>Kamienie i schody bywają mokre i śliskie — porządne buty, uwaga z psem na stopniach.</li>
+    <li>Cichszy start: od Skál/Horního Města ~3 km lasem, bez stromego podejścia we wsi Rešov.</li>
+    <li>Woda dla psa; przy parkingu jest bufet.</li>
+  </ul>
+</section>
+
+<hr class="rule">
+
+<!-- ============ GALERIA ============ -->
+<section class="wrap reveal" id="galeria">
+  <p class="eyebrow">Galeria</p>
+  <div class="sectionhead"><h2>Pięć obrazów weekendu</h2></div>
+  <div class="gallery" style="margin-top:22px">
+    <figure class="photo photo--sq reveal"><img loading="lazy" alt="Pradziad" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMTagjJR4nsLM7sBn4Fr3iHO0ZhWLv156bNEA4wdl-roybtE8bevMXL1AFliOfOjiIRgr4lne29htI35TxOe69VK6CgrBg_vfRbnnN5RFV23Vm1dxIMR8XLWjRSu6eDwMzR0TCKdM-bVyfb=s4800-w800-h600"><figcaption>Pradziad</figcaption></figure>
+    <figure class="photo photo--sq reveal"><img loading="lazy" alt="Termály Losiny" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOAQyElPyj5Z8ffIYEs60sba6BPW89MgMycC0wBYo3xIkNjdW-Or315dKcdbNvt2OZAEnYyBywEhgD_zMta4gW8OpnP4dwB_rClpNQp63TBJw7ji3q2INW-gObqXXNWekBMMCcri0dBblxazQ=s4800-w800-h600"><figcaption>Termy</figcaption></figure>
+    <figure class="photo photo--sq reveal"><img loading="lazy" alt="Park zdrojowy" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMZ1p5BGoMnIexuR_gzeCpxw7OSGnwmDIupad6_dTZzNSZfPy6hcytK6DU4EJtsjdvinxS-LfNHBIbHi2Uaq2vqZavR-j-pQnpnTqMo4WnHs1-Mmu8RbDPb_X1foXXXvru7vRL1wRQ7DmSB9os=s4800-w800-h600"><figcaption>Park zdrojowy</figcaption></figure>
+    <figure class="photo photo--sq reveal"><img loading="lazy" alt="Rešovské vodopády" src="https://lh3.googleusercontent.com/place-photos/AJRVUZM1HsBd8owLXufvR52qgYYGi_235WtHuupWLdduQazw-mqbhY81qo5MyCA76F9Etzd5VWC_i7YDoyMvdSDu4IRKd2Pepc4jbHfeTjc8IrYSq8pVuS4ZhY3g03xHlTwJ3iKiMDNjhC9KhzUzYXs=s4800-w800-h600"><figcaption>Wodospady</figcaption></figure>
+    <figure class="photo photo--sq reveal"><img loading="lazy" alt="Zamek Velké Losiny" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOCmplJpX8jbB-YXw2dXVqzTCFrJNbxhPpR8N1QL1VOqY2EVygmPaXgykv-mlwl8rCEmgIaRnc7u6a4XoartVLD-XsrMkCPDH0so0oQNb5Z-2Zw5HcPUDKhe5FofDjl_IiFviNJLEJn4yl06Q=s4800-w800-h600"><figcaption>Velké Losiny</figcaption></figure>
+    <figure class="photo photo--sq reveal"><img loading="lazy" alt="Rešovské vodopády — kaskady" src="https://lh3.googleusercontent.com/place-photos/AJRVUZNqUuSZhM1lVvEMgwWa0sSeUQ9k-Euo9lx1CzHrwjcwrJFB6CsMFWS8jBUlZeQeetJbs_cOZ49YkjyiJDvB7kQaGl5f74T4J765Vw0auGyWES_hTUPumcJXXRvMyPl-KHrvq9yqEv-Kd6hWkQ=s4800-w800-h600"><figcaption>Wąwóz Huntavy</figcaption></figure>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ PRAKTYCZNE ============ -->
+<section class="wrap reveal" id="praktyczne">
+  <p class="eyebrow">Zanim wyruszycie</p>
+  <div class="sectionhead"><h2>Praktyczne</h2></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <p class="eyebrow" style="color:var(--moss)">Do potwierdzenia</p>
+      <ul class="notes" style="margin-top:8px">
+        <li>Polityka psa i godzina zameldowania w Ubytování Mlýn.</li>
+        <li>Weekendowy cennik i zasady wejść do Termálů Losiny.</li>
+        <li>Godziny niedzielnej restauracji w Rešovie.</li>
+        <li>Aktualna cena wjazdu na Ovčárną przy szlabanie.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="eyebrow" style="color:var(--moss)">Co spakować</p>
+      <ul class="notes twocol" style="margin-top:8px">
+        <li>Buty z dobrą podeszwą</li>
+        <li>Warstwy i wiatrówka (1491 m)</li>
+        <li>Smycz + kaganiec (bus, rezerwat)</li>
+        <li>Woda i miska dla psa</li>
+        <li>Gotówka w koronach (CZK)</li>
+        <li>Stroje i ręczniki na termy</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="eyebrow">Jeseníky · 6–7 czerwca 2026</p>
+    <p style="font-family:'Fraunces',serif;font-size:1.5rem;margin:.3em 0 .2em">Udanego weekendu w górach.</p>
+    <p style="font-size:.85rem;opacity:.85;max-width:64ch">Mapa topograficzna © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), dane © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> i współtwórcy. Trasy narysowane przybliżenie wzdłuż drogi/szlaku — do nawigacji w terenie weź mapę turystyczną lub apkę z GPS. Zdjęcia z Map Google (autorzy w podpisach). Godziny, ceny i dostępność potwierdź u źródła tuż przed wyjazdem.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  (function(){
+    document.documentElement.classList.add('js');
+
+    // reveal on scroll (set up first, so treść zawsze się pokaże)
+    var reveals = document.querySelectorAll('.reveal');
+    try{
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+      }, {threshold:.12});
+      reveals.forEach(function(el){ io.observe(el); });
+    }catch(err){ reveals.forEach(function(el){ el.classList.add('in'); }); }
+    // awaryjnie: pokaż wszystko po chwili niezależnie od obserwatora
+    setTimeout(function(){ reveals.forEach(function(el){ el.classList.add('in'); }); }, 1400);
+
+    var TILES = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
+    var ATTR = 'Mapa © OpenTopoMap (CC-BY-SA) · dane © OpenStreetMap';
+
+    function base(map){
+      L.tileLayer(TILES, {maxZoom:17, subdomains:'abc', attribution:ATTR}).addTo(map);
+    }
+    function route(map, pts, color){
+      L.polyline(pts, {color:'#ffffff', weight:8, opacity:.9, lineCap:'round', lineJoin:'round'}).addTo(map);
+      L.polyline(pts, {color:color, weight:4.5, opacity:.96, lineCap:'round', lineJoin:'round'}).addTo(map);
+    }
+    function dot(map, lat, lng, color, label, cls){
+      L.circleMarker([lat,lng], {radius:8, color:'#f8f2e7', weight:2, fillColor:color, fillOpacity:1}).addTo(map);
+      if(label){
+        L.marker([lat,lng], {opacity:0, interactive:false}).addTo(map)
+          .bindTooltip(label, {permanent:true, direction:'top', offset:[0,-6], className:'maplabel '+(cls||'')}).openTooltip();
+      }
+    }
+
+    function build(){
+      if(typeof L === 'undefined'){ setTimeout(build, 200); return; }
+      try{
+      // ----- Overview -----
+      var ov = L.map('map-overview', {scrollWheelZoom:false, attributionControl:true});
+      base(ov);
+      var base_ll=[50.0320,17.0408], praded=[50.0831,17.2310], resov=[49.8804,17.2091];
+      dot(ov, base_ll[0], base_ll[1], '#bd6526', 'Baza · Velké Losiny', 'peak');
+      dot(ov, praded[0], praded[1], '#2a3f2e', 'Pradziad', 'start');
+      dot(ov, resov[0], resov[1], '#2a3f2e', 'Rešovské vodopády', 'start');
+      ov.fitBounds([base_ll, praded, resov], {padding:[42,42]});
+
+      // ----- Pradziad: czerwony szlak Ovčárna→Pod Pradědem, końcówka niebieska na szczyt -----
+      var mp = L.map('map-praded', {scrollWheelZoom:false});
+      base(mp);
+      var PRADED_RED=[[50.07022,17.24161],[50.07023,17.24150],[50.07030,17.24116],[50.07040,17.24110],[50.07049,17.24072],[50.07058,17.24000],[50.07094,17.23941],[50.07112,17.23897],[50.07134,17.23817],[50.07125,17.23795],[50.07109,17.23773],[50.07146,17.23671],[50.07220,17.23487],[50.07275,17.23385],[50.07393,17.23224],[50.07448,17.23140],[50.07535,17.22973],[50.07596,17.22790],[50.07631,17.22619],[50.07649,17.22562],[50.07689,17.22467],[50.07713,17.22380],[50.07717,17.22316],[50.07707,17.22121],[50.07710,17.22059],[50.07724,17.22015],[50.07745,17.21982],[50.07774,17.21965],[50.07789,17.21960],[50.07823,17.21966],[50.07882,17.22026],[50.07928,17.22065],[50.07972,17.22091],[50.08031,17.22110],[50.08078,17.22111],[50.08265,17.22084],[50.08308,17.22110],[50.08322,17.22123],[50.08356,17.22178],[50.08379,17.22233],[50.08389,17.22316],[50.08387,17.22358],[50.08378,17.22472],[50.08382,17.22540],[50.08394,17.22601],[50.08496,17.23038]];
+      var PRADED_BLUE=[[50.08496,17.23038],[50.08489,17.23040],[50.08450,17.23048],[50.08398,17.23059],[50.08347,17.23076],[50.08349,17.23100],[50.08346,17.23118],[50.08343,17.23128],[50.08335,17.23144],[50.08324,17.23154],[50.08318,17.23157],[50.08298,17.23159],[50.08305,17.23124]];
+      route(mp, PRADED_RED, '#d6322b');
+      route(mp, PRADED_BLUE, '#2b62c4');
+      dot(mp, 50.07022, 17.24161, '#2a3f2e', 'Ovčárna (start)', 'start');
+      dot(mp, 50.08305, 17.23124, '#bd6526', 'Pradziad 1491 m', 'peak');
+      mp.fitBounds(PRADED_RED.concat(PRADED_BLUE), {padding:[46,46]});
+
+      // ----- Rešov: czerwony szlak parking→wodopady wzdłuż doliny Huntavy -----
+      var mr = L.map('map-resov', {scrollWheelZoom:false});
+      base(mr);
+      var RESOV_RED=[[49.88216,17.22108],[49.88200,17.22106],[49.88202,17.22085],[49.88197,17.22083],[49.88166,17.22067],[49.88152,17.22068],[49.88140,17.22074],[49.88131,17.22083],[49.88122,17.22099],[49.88112,17.22118],[49.88108,17.22123],[49.88104,17.22115],[49.88040,17.22063],[49.88022,17.22047],[49.88021,17.22042],[49.87995,17.21971],[49.87979,17.21906],[49.87987,17.21893],[49.87990,17.21856],[49.87996,17.21807],[49.87992,17.21736],[49.87990,17.21686],[49.87991,17.21641],[49.87988,17.21553],[49.87987,17.21516],[49.87982,17.21487],[49.87967,17.21457],[49.87964,17.21424],[49.87976,17.21407],[49.88018,17.21390],[49.88045,17.21387],[49.88093,17.21369],[49.88167,17.21353],[49.88210,17.21324],[49.88228,17.21247],[49.88230,17.21208],[49.88212,17.21178],[49.88185,17.21144],[49.88135,17.21099],[49.88125,17.21083],[49.88103,17.21086],[49.88086,17.21084],[49.88073,17.21080],[49.88064,17.21079],[49.88038,17.21064],[49.88028,17.21060]];
+      route(mr, RESOV_RED, '#d6322b');
+      dot(mr, 49.88216, 17.22108, '#2a3f2e', 'Parking Rešov', 'start');
+      dot(mr, 49.88028, 17.21060, '#bd6526', 'Wodospady', 'peak');
+      mr.fitBounds(RESOV_RED, {padding:[46,46]});
+
+      [ov, mp, mr].forEach(function(m){ setTimeout(function(){ m.invalidateSize(); }, 300); });
+      }catch(err){ /* mapy nieobowiązkowe — reszta przewodnika działa */ }
+    }
+    build();
+  })();
+</script>
