@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tbilisi — Plan zwiedzania · Gruzja 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D2438;--navy2:#1A3A54;--terra:#C85A1A;--terra2:#E07B39;
+  --cream:#FAF7F2;--cream2:#FFF4E8;--wine:#7A1E3E;--teal:#0A7B8C;
+  --slate:#2C5270;--text:#1C1C1C;--muted:#666;--light:#aaa;
+  --border:#E8E2D8;--radius:14px;
+  --sh:0 4px 24px rgba(0,0,0,.09);--sh2:0 16px 56px rgba(0,0,0,.16)
+}
+
+/* --- mapki dzienne --- */
+.mapwrap{margin:22px 0 26px}
+.mapbox{height:460px;border-radius:var(--radius);box-shadow:var(--sh);overflow:hidden;border:1px solid var(--border);z-index:1}
+@media(max-width:700px){.mapbox{height:380px}}
+.maphead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:10px}
+.maphead h4{font-size:18px;color:var(--navy)}
+.maphead .hint{font-size:12.5px;color:var(--muted)}
+.mapviews{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.mapviews button{font:500 12.5px 'Inter',sans-serif;padding:5px 13px;border-radius:20px;
+  border:1px solid var(--border);background:#fff;color:var(--navy);cursor:pointer;transition:.15s}
+.mapviews button:hover{border-color:var(--terra);color:var(--terra)}
+.mapviews button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.maplegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.maplegend span{display:inline-flex;align-items:center;gap:6px}
+.maplegend i{display:inline-block;width:26px;height:0;border-top-width:3px;border-top-style:solid;flex:none}
+.mapnote{font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+.pin{background:none;border:none}
+.pin div{width:26px;height:26px;border-radius:50%;color:#fff;font:600 12px/26px 'Inter',sans-serif;
+  text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4);border:2px solid #fff}
+.pin .home{border-radius:7px;font-size:14px}
+.leaflet-popup-content-wrapper{border-radius:8px;font-family:'Inter',sans-serif}
+.leaflet-popup-content{margin:11px 14px;font-size:13px;line-height:1.55}
+.leaflet-popup-content b{font-family:'Playfair Display',serif;font-size:14.5px;color:var(--navy)}
+.leaflet-popup-content .t{color:var(--terra);font-weight:600;font-size:12px}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);line-height:1.7;padding-top:56px}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;line-height:1.3}
+a{color:var(--teal)}
+a:hover{color:var(--terra)}
+
+nav{position:fixed;inset:0 0 auto;z-index:200;height:56px;background:rgba(13,36,56,.96);
+  backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.nav-logo{color:#fff;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.nav-logo em{font-style:normal;font-size:22px}
+.nav-links{display:flex;gap:2px;flex-wrap:wrap}
+.nav-links a{color:rgba(255,255,255,.65);font-size:11.5px;font-weight:500;letter-spacing:.3px;
+  padding:5px 10px;border-radius:20px;transition:.2s;white-space:nowrap;text-decoration:none}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,var(--slate) 100%);
+  color:#fff;padding:64px 28px 56px;text-align:center}
+.hero .kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--terra2);font-weight:600}
+.hero h1{font-size:clamp(32px,6vw,54px);margin:14px 0 10px}
+.hero p{color:rgba(255,255,255,.72);font-size:15px;max-width:640px;margin:0 auto}
+
+.wrap{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
+section{margin-bottom:52px}
+h2{font-size:26px;color:var(--navy);margin-bottom:6px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+h2 .sub{display:block;font-family:'Inter',sans-serif;font-size:13px;font-weight:400;color:var(--muted);margin-top:6px;border:0}
+h3{font-size:19px;color:var(--navy);margin:26px 0 10px}
+p{margin-bottom:12px}
+ul,ol{margin:0 0 14px 22px}
+li{margin-bottom:6px}
+
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--sh);margin:16px 0;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:12px 14px;font-weight:600;font-size:12.5px;letter-spacing:.3px}
+td{padding:11px 14px;border-top:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#FCFAF6}
+td strong{color:var(--navy)}
+
+.box{border-radius:var(--radius);padding:18px 22px;margin:18px 0;box-shadow:var(--sh);font-size:14.5px}
+.box p:last-child{margin-bottom:0}
+.warn{background:#FFF4E8;border-left:5px solid var(--terra)}
+.info{background:#EAF6F8;border-left:5px solid var(--teal)}
+.tip{background:#F4EFE6;border-left:5px solid var(--wine)}
+.box b,.box strong{color:var(--navy)}
+
+.day{background:#fff;border-radius:var(--radius);box-shadow:var(--sh2);overflow:hidden;margin-bottom:34px}
+.day-head{background:linear-gradient(120deg,var(--navy),var(--slate));color:#fff;padding:26px 26px 22px}
+.day-badge{display:inline-block;background:var(--terra);color:#fff;font-size:11px;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase;padding:4px 12px;border-radius:20px}
+.day-head h3{color:#fff;font-size:25px;margin:12px 0 6px}
+.day-head .loc{color:rgba(255,255,255,.7);font-size:13.5px}
+.day-body{padding:24px 26px 28px}
+.pending .day-head{background:linear-gradient(120deg,#4A4A4A,#6E6E6E)}
+.pending .day-badge{background:#8A8A8A}
+
+.chip{display:inline-block;background:var(--cream2);border:1px solid var(--border);color:var(--navy);
+  font-size:12px;font-weight:500;padding:3px 11px;border-radius:20px;margin:0 5px 6px 0}
+.cost{background:var(--navy);color:#fff;display:inline-block;padding:8px 16px;border-radius:10px;
+  font-size:14px;font-weight:600;margin-top:8px}
+.tier1 td:first-child{font-weight:600;color:var(--terra)}
+.ok{color:#0A7B4A;font-weight:600}
+.todo{color:var(--terra);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:30px 20px 50px;border-top:1px solid var(--border)}
+@media(max-width:700px){
+  .nav-links a{font-size:10px;padding:4px 7px}
+  table{font-size:12.5px}th,td{padding:9px 8px}
+  .day-body{padding:18px 16px 22px}.day-head{padding:20px 16px 18px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><em>🇬🇪</em> Tbilisi — zwiedzanie</div>
+  <div class="nav-links">
+    <a href="#stan">Stan miasta</a>
+    <a href="#rezerwacje">Rezerwacje</a>
+    <a href="#d1">Dzień 1</a>
+    <a href="#d2">Dzień 2</a>
+    <a href="#d3">Dzień 3</a>
+    <a href="#mustsee">Must-see</a>
+    <a href="Plan_Podrozy_Gruzja_2026.html">← Plan główny</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="kicker">Gruzja 2026 · plan szczegółowy</div>
+  <h1>Tbilisi</h1>
+  <p>Dni 1–3 · 2–4 sierpnia 2026 · rodzina Marków. Rozpiska godzinowa, koszty, bufory i rzeczy do potwierdzenia. W <a href="Plan_Podrozy_Gruzja_2026.html" style="color:var(--terra2)">planie głównym</a> są tylko listy punktów.</p>
+  <p style="margin-top:10px;opacity:.85">🗺️ Każdy dzień ma własną mapkę trasy — kliknij pin, żeby zobaczyć godzinę, opis i link do Google Maps.</p>
+</div>
+
+<div class="wrap">
+
+<section>
+  <table>
+    <tbody>
+      <tr><td><strong>Baza</strong></td><td><a href="https://www.booking.com/hotel/ge/best-point-tbilisi.html" target="_blank" rel="noopener">Best Point</a>, Zhoneti 15, Awlabari · tel. +995 597 31 13 44</td></tr>
+      <tr><td><strong>Odległości z bazy</strong></td><td>Sameba 340 m · Metekhi 700 m (10 min z górki) · Stare Miasto 1,5 km</td></tr>
+      <tr><td><strong>Przylot</strong></td><td>LO725, niedziela 2.08 o <strong>04:25</strong> · transfer Booking Rides nr 420655407</td></tr>
+      <tr><td><strong>Wyjazd</strong></td><td>środa 5.08 rano, do Stepancmindy przez Mtskhetę i Mukhrani</td></tr>
+      <tr><td><strong>Skład</strong></td><td>Marek, Magdalena, Jan (13), Zofia (11)</td></tr>
+      <tr><td><strong>Pogoda w sierpniu</strong></td><td>maks. 29–32 °C (szczyt ~36 °C), min. 17–20 °C, wilgotność 52–57 %</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="stan">
+  <h2>⚠️ Stan miasta<span class="sub">Zweryfikowane 26.07.2026</span></h2>
+  <p>Trzy remonty realnie zmieniają układ zwiedzania:</p>
+  <div class="box warn">
+    <p><strong>1. Rustaveli Avenue — remont od 23.07 do końca listopada 2026.</strong> Ruch samochodowy zamknięty od metra Rustaveli do placu Wolności (plus część Kostava). <b>Bolt nie dowiezie pod adresy przy Rustaveli</b> — wysiadka przy metrze, dalej pieszo. Dotyczy Prospero's Books i Muzeum Narodowego.</p>
+    <p><strong>2. Sioni — remont od 2.06 do ~końca października 2026</strong> (dach, dzwonnica, freski). Rusztowania pewne, dostępność wnętrza niepotwierdzona.</p>
+    <p><strong>3. Rike Concert Hall</strong> („rury" Fuksasa) — pozwolenie na wyburzenie z 15.07.2026, termin do 25.12.2026. W Rike Park plac budowy i ogrodzenia. Dolna stacja kolejki linowej obok — dostęp powinien być zachowany.</p>
+  </div>
+  <div class="box info">
+    <p><strong>Poniedziałek 3.08 = muzea zamknięte.</strong> Muzeum Narodowe i Muzeum Etnografii pod gołym niebem są nieczynne w poniedziałki. Poniedziałek musi być dniem plenerowym, muzea idą we wtorek.</p>
+  </div>
+</section>
+
+<section id="rezerwacje">
+  <h2>🎫 Rezerwacje i linki</h2>
+  <table>
+    <thead><tr><th>Co</th><th>Status</th><th>Link / kontakt</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Łaźnia Chreli Abano</strong><br>niedz. 2.08, <strong>18:45, 1 h</strong><br>pokój <strong>N5 „A. Pushkin"</strong> (1–6 os., basen + sauna), <strong>200 GEL</strong> + 60 GEL kisa</td>
+        <td class="ok">✅ ZAREZERWOWANA<br>nr <strong>737719</strong></td>
+        Potwierdzenie okazać na recepcji<br><code>zwiedzanie/♨️ Potwierdzenie rezerwacji lazni Chreli Abano 737719.eml</code><br><a href="https://chreli-abano.ge/" target="_blank" rel="noopener">chreli-abano.ge</a> · zwrot 80 % przy odwołaniu 1–2 dni wcześniej</td>
+      </tr>
+      <tr>
+        <td><strong>Prospero's Books</strong><br>odbiór Bradt „Georgia" 7 wyd.</td>
+        <td class="ok">✅ Odłożony<br>odbiór 2 lub 3.08</td>
+        <td>Rustaveli 34 · tel. +995 32 292 3592<br><a href="https://prosperosbookshop.com/" target="_blank" rel="noopener">prosperosbookshop.com</a><br><span class="todo">⏳ potwierdzić godziny w niedzielę</span></td>
+      </tr>
+      <tr>
+        <td><strong>Gotówka 972 GEL</strong> za apartament</td>
+        <td class="todo">⏳ DO USTALENIA</td>
+        <td>tel. +995 597 31 13 44<br>patrz ostrzeżenie przy Dniu 1</td>
+      </tr>
+      <tr>
+        <td><strong>Karta Metromoney</strong> (kolejka linowa)</td>
+        <td>Kupno w pon. 3.08, 4× 2 GEL</td>
+        <td>Dolna stacja w Rike lub kasa metra</td>
+      </tr>
+      <tr>
+        <td><strong>Karta Mtatsminda</strong> (funikular)</td>
+        <td>Kupno we wt. 4.08, 4× 2 GEL — <strong>osobna od Metromoney</strong></td>
+        <td>Dolna stacja, Chonkadze 1</td>
+      </tr>
+      <tr>
+        <td><strong>eSIM Magti</strong><br>internet na cały wyjazd</td>
+        <td class="ok">✅ KUPIONY</td>
+        <td>Numer Marka: <strong>+995 511 24 65 01</strong><br>(511 246 501)</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="day" id="d1">
+  <div class="day-head">
+    <div class="day-badge">Dzień 1 · niedziela 2.08</div>
+    <h3>Przylot · Prospero's · Dry Bridge · wąwóz · łaźnie</h3>
+    <div class="loc">📍 Rustaveli → Dry Bridge → Stare Miasto → Abanotubani</div>
+  </div>
+  <div class="day-body">
+    <p><strong>Charakter dnia:</strong> bufor po nocnym locie. Cała trasa wiedzie z górki, wzdłuż rzeki, ~4 km. Dwie rzeczy mogą odpaść bez szkody dla dnia.</p>
+    <div class="mapwrap">
+      <div class="maphead"><h4>🗺️ Trasa Dnia 1 — niedziela 2.08</h4><span class="hint">Awlabari → Rustaveli → Dry Bridge → Starówka → Abanotubani · ~4 km pieszo</span></div>
+      <div class="mapviews" id="map-d1-views"></div>
+      <div class="mapbox" id="map-d1"></div>
+      <div class="maplegend" id="map-d1-leg"></div>
+      <div class="mapnote">Piny są orientacyjne (±100 m) — do nawigacji używaj linku „Otwórz w Google Maps" w dymku punktu. Kliknij mapę, żeby włączyć zoom kółkiem.</div>
+    </div>
+
+    <table>
+      <thead><tr><th style="width:92px">Godz.</th><th>Punkt</th><th style="width:105px">Koszt</th><th>Uwagi</th></tr></thead>
+      <tbody>
+        <tr><td>4:25</td><td>✈️ <strong>Lądowanie LO725</strong></td><td>—</td><td>Kontrola paszportowa + 4 bagaże ≈ 45 min</td></tr>
+        <tr><td>~5:10</td><td>🚕 Transfer TBS → Best Point, Booking Rides nr <strong>420655407</strong></td><td>0 GEL</td><td>⚠️ Dopisać numer lotu — kierowca czeka tylko 45 min</td></tr>
+        <tr><td>~6:00</td><td>🛌 <strong>Wejście do apartamentu, sen</strong></td><td>—</td><td>Doba wykupiona od 1.08, obiekt potwierdził klucze nad ranem</td></tr>
+        <tr><td><strong>13:00</strong></td><td>☕ Pobudka, kawa</td><td>—</td><td></td></tr>
+        <tr><td>14:00</td><td>🚕 Bolt → metro Rustaveli</td><td>~12 GEL</td><td>⚠️ Rustaveli zamknięta dla aut — dalej 300 m pieszo</td></tr>
+        <tr><td>14:15–15:30</td><td>📗 <strong>Prospero's Books, Rustaveli 34</strong> — odbiór Bradta + <strong>lekki lunch w Caliban's Coffee</strong> (ogród w podwórku)</td><td>60–90 GEL<br>+ ~80 GEL</td><td>Lekki, bo za cztery godziny łaźnia</td></tr>
+        <tr><td>15:30</td><td>🚶 800 m pieszo</td><td>—</td><td></td></tr>
+        <tr><td>15:45–16:45</td><td>🎪 <strong>Dry Bridge Market</strong></td><td>wg uznania</td><td>Sowieckie aparaty, odznaczenia, porcelana, obrazy, srebro. <strong>Niedziela = komplet wystawców.</strong> ⚠️ Zamyka 17:00</td></tr>
+        <tr><td>16:45–17:15</td><td>🚶 Spacer wzdłuż Kury na Starówkę</td><td>—</td><td>~1,5 km, płasko</td></tr>
+        <tr><td>17:15–17:35</td><td>💱 <strong>Kantor przy Meidanie</strong></td><td>—</td><td>Najlepsze kursy w mieście. 1 EUR ≈ 2,9 GEL</td></tr>
+        <tr><td>17:35–18:00</td><td>🛍️ <strong>Meidan Bazaar</strong> (podziemny) — churchkhela</td><td>~20–30 GEL</td><td>Wybierać <strong>miękkie</strong> sztuki; orzech włoski lepszy od laskowego</td></tr>
+        <tr><td>18:00–18:30</td><td>💧 <strong>Wąwóz Legvtakhevi + wodospad</strong></td><td>gratis</td><td>3 min od łaźni, kładki w skalnym kanionie</td></tr>
+        <tr style="background:#FFF4E8"><td><strong>18:45–19:45</strong></td><td>♨️ <strong>Łaźnie siarkowe — Chreli Abano</strong><br>rezerwacja <strong>737719</strong></td><td><strong>200 GEL</strong><br>+ 60 GEL kisa</td><td>Pokój <strong>N5 „A. Pushkin"</strong>, basen + sauna, woda 40–45 °C. <strong>Kisa tylko dla rodziców</strong> — patrz niżej</td></tr>
+        <tr><td>20:00–21:30</td><td>🍽️ Pierwsza gruzińska kolacja w Abanotubani</td><td>~150 GEL</td><td>Chinkali, lobiani, wino Rkatsiteli. Zachód słońca ~20:25</td></tr>
+        <tr><td>21:45</td><td>🚕 Bolt do apartamentu</td><td>~10 GEL</td><td></td></tr>
+        <tr><td>~22:00</td><td>⛪ <em>Opcjonalnie:</em> <strong>Sameba podświetlona z zewnątrz</strong></td><td>gratis</td><td>340 m od apartamentu, 15 min, zero transportu. Wnętrze zwiedzacie w poniedziałek rano</td></tr>
+      </tbody>
+    </table>
+    <div class="cost">Koszt dnia: ~610 GEL (~820 zł)</div>
+
+    <h3>♨️ Łaźnia — co powiedzieć na recepcji</h3>
+    <div class="box warn">
+      <p>Rezerwacja <strong>737719</strong>, pokój <strong>N5 „A. Pushkin"</strong>, 4 osoby, 18:45, 1 godzina. Potwierdzenie okazujecie na recepcji.</p>
+      <p style="margin-top:10px">W formularzu rezerwacji zaznaczony został <strong>traditional peeling (kisa)</strong>. Według oficjalnego cennika kosztuje <strong>30 GEL od osoby</strong> i trwa <strong>10–15 minut na osobę</strong>, a wykonuje go jeden mekise po kolei. Przy czterech osobach zjadłoby to niemal całą wykupioną godzinę.</p>
+      <p style="margin-top:10px"><strong>Ustalenie: kisa tylko dla Marka i Magdaleny</strong> — 2 × 30 GEL = <strong>60 GEL</strong>, ok. 25 minut. Jan i Zofia w tym czasie w basenie. <strong>Zgłosić to na recepcji od razu przy wejściu</strong>, zanim mekise ustawi kolejkę na cztery osoby.</p>
+      <p style="margin-top:10px">⚠️ <strong>Dopytać o dodatki:</strong> cennik wymienia osobno <strong>rękawicę 10 GEL</strong> i <strong>matę 20 GEL</strong>. Nie jest jasne, czy wchodzą w te 30 GEL, czy dolicza się je osobno — przy dwóch osobach różnica to nawet 60 GEL. Potwierdzić cenę końcową przed rozpoczęciem.</p>
+    </div>
+
+    <h3>📱 Internet — załatwione</h3>
+    <div class="box info">
+      <p><strong>eSIM Magti kupiony.</strong> Numer Marka: <strong>+995 511 24 65 01</strong> (511 246 501).</p>
+    </div>
+    <p>Magti jako jedyny operator ma sensowny zasięg w Górnej Swanetii i pod Kazbekiem — Silknet i Cellfie mają tam dziury, a spędzacie w górach 6 nocy. Polski numer zostaje aktywny do SMS-ów bankowych (przydadzą się przy kaucji 450 USD za auto).</p>
+    <ul>
+      <li><strong>Do sprawdzenia po przylocie:</strong> czy pakiet obejmuje cały wyjazd. Standardowe pakiety turystyczne Magti są <strong>15-dniowe</strong>, a wyjazd trwa <strong>17 dni</strong> (1–18.08) — jeśli macie taki, doładowanie wypada ok. 16.08, akurat przed oddaniem auta. Stan pakietu sprawdza się w aplikacji <strong>My Magti</strong> albo pod numerem <strong>11 00 11</strong>.</li>
+      <li><strong>Druga linia:</strong> Magdalena bez własnego numeru gruzińskiego — dzieci i ona na hotspocie Marka. Do rozważenia druga karta, bo we wtorek 4.08 rozdzielacie się (Marek sam po auto na lotnisko, reszta w apartamencie), a w górach jeden telefon padnie w najgorszym momencie.</li>
+    </ul>
+
+    <h3>⚠️ Ryzyko dnia — gotówka, nie zwiedzanie</h3>
+    <div class="box warn">
+      <p><strong>972 GEL gotówką za apartament, a lądujecie o 4:25.</strong> Best Point nie przyjmuje kart, a kantory w mieście otwierają się długo po Waszym wejściu do mieszkania o 6:00.</p>
+      <p><strong>Do zrobienia przed wyjazdem:</strong> zadzwonić na <b>+995 597 31 13 44</b> i ustalić, że płacicie w niedzielę wieczorem albo w poniedziałek, po wymianie w mieście. Bez tego alternatywą jest wymiana na lotnisku — na 972 GEL tracicie tam ok. 25–30 GEL na kursie.</p>
+    </div>
+
+    <h3>🧯 Bufory — co wypada, jeśli zaśpicie</h3>
+    <table>
+      <thead><tr><th style="width:140px">Pobudka</th><th>Co znika</th></tr></thead>
+      <tbody>
+        <tr><td><strong>13:00</strong></td><td>nic, plan działa w całości</td></tr>
+        <tr><td><strong>14:00</strong></td><td>Dry Bridge (zamyka 17:00)</td></tr>
+        <tr><td><strong>15:00</strong></td><td>Dry Bridge + Prospero's — książkę odbieracie w poniedziałek, jest umówiona na „2 <strong>lub 3</strong> sierpnia"</td></tr>
+        <tr><td>—</td><td><strong>Łaźnia o 18:45 zostaje zawsze</strong> — punkt stały dnia</td></tr>
+      </tbody>
+    </table>
+
+    <h3>📌 Do potwierdzenia</h3>
+    <ul>
+      <li><strong>Prospero's w niedzielę</strong> — deklarują 9:30–20:30, ale nie rozbijają tego na dni tygodnia. Potwierdzić telefonicznie.</li>
+      <li><strong>Meidan Bazaar</strong> — godziny niezweryfikowane twardo (podaje się ok. 10:00–19:00). Awaryjnie: stragany z churchkhelą przy Shardeni i przy moście, otwarte do późna.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="day" id="d2">
+  <div class="day-head">
+    <div class="day-badge">Dzień 2 · poniedziałek 3.08</div>
+    <h3>Sameba · Stare Miasto · siesta · Narikala o zachodzie</h3>
+    <div class="loc">📍 Sameba → Metekhi → Stare Miasto → Narikala</div>
+  </div>
+  <div class="day-body">
+    <p><strong>Charakter dnia:</strong> muzea zamknięte → dzień w całości plenerowy. <strong>Spokojny poranek w Awlabari</strong> — Sameba na piechotę, zero transportu. Stare Miasto do południa, <strong>siesta w szczycie upału</strong>, góra na wieczór. Zachód słońca ~20:25.</p>
+    <div class="mapwrap">
+      <div class="maphead"><h4>🗺️ Trasa Dnia 2 — poniedziałek 3.08</h4><span class="hint">Sameba → Metekhi → Starówka → Awlabari → Rike → Narikala · ~5 km pieszo</span></div>
+      <div class="mapviews" id="map-d2-views"></div>
+      <div class="mapbox" id="map-d2"></div>
+      <div class="maplegend" id="map-d2-leg"></div>
+      <div class="mapnote">Piny są orientacyjne (±100 m) — do nawigacji używaj linku „Otwórz w Google Maps" w dymku punktu. Kliknij mapę, żeby włączyć zoom kółkiem.</div>
+    </div>
+
+    <table>
+      <thead><tr><th style="width:92px">Godz.</th><th>Punkt</th><th style="width:105px">Koszt</th><th>Uwagi</th></tr></thead>
+      <tbody>
+        <tr style="background:#EEF3F8"><td><strong>9:00</strong></td><td>☕ Pobudka, śniadanie w apartamencie</td><td>—</td><td>Druga noc na odespanie lotu — bez budzika o świcie</td></tr>
+        <tr><td>9:45–10:45</td><td>⛪ <strong>Katedra Sameba — całą rodziną</strong>, 340 m od mieszkania</td><td>gratis</td><td>Czynna 8:00–22:00. <strong>Rano pusta i chłodna</strong>; po południu to rozgrzany betonowy plac. Magdalena i Zofia: chusta na głowę i spódnica, Marek i Jan bez szortów</td></tr>
+        <tr><td>10:45–11:15</td><td>🚶 Zejście z Awlabari do Metekhi, ~900 m z górki</td><td>—</td><td>Cała droga w dół</td></tr>
+        <tr><td>11:15–11:40</td><td>⛪ <strong>Metekhi + pomnik Gorgasalego</strong></td><td>gratis</td><td>Klif nad Kurą, najlepszy widok na Abanotubani</td></tr>
+        <tr><td>11:40–11:50</td><td>🌉 <strong>Most Pokoju — przejście, bez postoju</strong></td><td>gratis</td><td>⚠️ Po stronie Rike plac budowy (Concert Hall do wyburzenia) — nie ma tam na co patrzeć. Bulwar robicie wieczorem, schodząc z Narikali</td></tr>
+        <tr><td>11:50–12:00</td><td>🚶 Przejście do wieży Gabriadze</td><td>—</td><td>400 m. ⏰ <strong>Nie przeciągać Metekhi</strong> — spektakl o 12:00 nie czeka</td></tr>
+        <tr style="background:#FFF4E8"><td><strong>12:00</strong></td><td>🕰️ <strong>Wieża zegarowa Gabriadze — spektakl „Krąg życia"</strong></td><td>gratis</td><td>⏰ <strong>PUNKT SZTYWNY</strong> — tylko 12:00 i 19:00. Anioł wychodzi co godzinę</td></tr>
+        <tr><td>12:15–12:35</td><td>⛪ <strong>Anchiskhati</strong> — najstarszy kościół w mieście (VI w.)</td><td>gratis</td><td>50 m od wieży</td></tr>
+        <tr><td>12:45–14:00</td><td>🍽️ Lunch na Starówce</td><td>~150 GEL</td><td></td></tr>
+        <tr><td>14:00–14:40</td><td>⛪ <strong>Sioni z zewnątrz</strong> + uliczki Erekle II i Shardeni</td><td>gratis</td><td>⚠️ Sioni w rusztowaniach, wnętrze niepewne</td></tr>
+        <tr><td>14:45</td><td>🚕 Bolt do apartamentu</td><td>~12 GEL</td><td></td></tr>
+        <tr style="background:#EEF3F8"><td><strong>15:00–17:00</strong></td><td>🛌 <strong>Siesta</strong> — szczyt upału ~33 °C</td><td>—</td><td>Trzeci dzień na nogach po nocnym locie. Klimatyzacja w apartamencie</td></tr>
+        <tr><td>17:00</td><td>🚕 Bolt → Rike, dolna stacja kolejki</td><td>~10 GEL</td><td></td></tr>
+        <tr><td>17:20</td><td>🚡 <strong>Kolejka linowa Rike → Narikala</strong> + zakup kart Metromoney</td><td><strong>18 GEL</strong></td><td>4× karta 2 GEL + 4× przejazd 2,5 GEL. ⚠️ Jechać teraz — ogonek 20–30 min jest 18:00–20:00</td></tr>
+        <tr><td>17:40–18:20</td><td>🏰 <strong>Twierdza Narikala</strong></td><td>gratis</td><td>Mury z IV w., wejście na baszty, kościół św. Mikołaja</td></tr>
+        <tr><td>18:20–18:50</td><td>🗿 <strong>Kartlis Deda (Matka Gruzji)</strong></td><td>gratis</td><td>10 min grzbietem od twierdzy</td></tr>
+        <tr><td>18:50–20:20</td><td>☕ Taras widokowy przy górnej stacji — zimne picie, odpoczynek</td><td>~40 GEL</td><td>Godzina luzu jest celowa: dzieci odpoczywają, a światło nad miastem robi się coraz lepsze</td></tr>
+        <tr style="background:#FFF4E8"><td><strong>~20:25</strong></td><td>🌇 <strong>Zachód słońca nad Tbilisi</strong></td><td>gratis</td><td>Najlepszy punkt widokowy w mieście</td></tr>
+        <tr><td>20:40–21:00</td><td>🪜 <strong>Zejście schodami Betlemi</strong> do Abanotubani, po drodze <strong>meczet Jumah</strong> z zewnątrz</td><td>gratis</td><td>⚠️ Stromo i nierówno — zejść zanim zrobi się całkiem ciemno</td></tr>
+        <tr><td>21:00–22:30</td><td>🍽️ Kolacja w Starym Mieście</td><td>~180 GEL</td><td></td></tr>
+        <tr><td>22:45</td><td>🚕 Bolt do apartamentu</td><td>~10 GEL</td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="cost">Koszt dnia: ~420 GEL (~565 zł) — najtańszy dzień w Tbilisi</div>
+
+    <h3>⚠️ Ryzyko dnia — spektakl o 12:00</h3>
+    <div class="box warn">
+      <p>Poranek ma <strong>jeden sztywny punkt: „Krąg życia" w wieży Gabriadze o 12:00</strong> (drugi seans dopiero o 19:00, a wtedy jesteście na Narikali). Od wyjścia z Sameby do wieży jest 1 h 15 min drogi i dwa postoje — bufor wynosi ok. 15 minut, więc:</p>
+      <ul>
+        <li><strong>Wyjść z Sameby najpóźniej o 10:45.</strong> Katedra jest ogromna i łatwo w niej zostać dłużej, niż się planowało.</li>
+        <li>Jeśli zaspicie do 10:00 — <strong>Sameba wypada</strong>, schodzicie prosto do Metekhi (wraca wtedy do wtorku rano, do Magdaleny i dzieci).</li>
+        <li>Jeśli o 11:40 jesteście jeszcze przy Metekhi — <strong>pomijacie Most Pokoju</strong> i idziecie brzegiem prosto pod wieżę.</li>
+      </ul>
+    </div>
+
+    <h3>🧯 Co wypada, jeśli dzień się sypie</h3>
+    <table>
+      <thead><tr><th style="width:230px">Sytuacja</th><th>Co znika</th></tr></thead>
+      <tbody>
+        <tr><td>Zaspana pobudka</td><td>Sameba (wraca na wtorek rano)</td></tr>
+        <tr><td>Spóźnione zejście z Awlabari</td><td>Most Pokoju (i tak plac budowy po stronie Rike)</td></tr>
+        <tr><td>Dzieci padają po lunchu</td><td>Sioni i Shardeni — siesta zaczyna się o 14:00</td></tr>
+        <tr><td>Ogonek do kolejki mimo wszystko</td><td>Bolt pod Narikalę od strony Sololaki (~15 GEL) — droga dojezdowa istnieje</td></tr>
+        <tr><td>—</td><td><strong>Narikala o zachodzie zostaje zawsze</strong> — punkt stały dnia</td></tr>
+      </tbody>
+    </table>
+
+    <h3>📌 Uwagi</h3>
+    <ul>
+      <li><strong>Dezerter Bazaar wypadł z planu</strong> (decyzja z 27.07). Powód: to trzeci targ w dwa dni (po Dry Bridge i Meidanie), leży 5 km od bazy przy Station Square, a wszystko, po co się tam jedzie, kupujecie lepiej dalej po trasie — <strong>sól swanecka u źródła w Mestii (9–11.08)</strong>, przyprawy, tkemali i suszone owoce na <strong>zielonym bazarze w Kutaisi 13.08</strong> (już w planie), owoce na targach w Kazbegi (7.08) i Kedzie (16.08). Ser i owoce kupowane drugiego dnia siedemnastodniowego wyjazdu i tak trzeba by było od razu odwozić do lodówki. Zysk: 2,5 h poranka, ~36 GEL na Boltach i pobudka o 9:00 zamiast 7:30.</li>
+      <li><strong>Sameba przeniesiona z wtorku na poniedziałek</strong> — we wtorek miała ją zwiedzać tylko Magdalena z dziećmi, w tej samej godzinie, w której mieli spakować plecaki, a Marek jechał wtedy Boltem po auto i tracił katedrę w całości. Teraz idziecie tam we czwórkę i bez pośpiechu, a wtorkowy poranek zostaje wyłącznie na pakowanie.</li>
+      <li><strong>Ogród Botaniczny wypadł z planu</strong> (decyzja z 26.07). Gdyby upał okazał się nie do wytrzymania, wejście od górnej bramy przy Narikali kosztuje 4 GEL / 1 GEL ulgowy, czynne do 20:00 — ale wtedy zachód słońca robi się z niższego punktu.</li>
+      <li><strong>Karty Metromoney kupione w poniedziałek działają dalej</strong> — metro, autobusy, kolejka na Żółwie Jezioro. Karta na Mtatsmindę we wtorek to osobna karta.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="day" id="d3">
+  <div class="day-head">
+    <div class="day-badge">Dzień 3 · wtorek 4.08</div>
+    <h3>Odbiór auta · Muzeum Narodowe · Kronika Gruzji · Mtatsminda</h3>
+    <div class="loc">📍 TBS Airport → Rustaveli → Kronika Gruzji → Mtatsminda</div>
+  </div>
+  <div class="day-body">
+    <p><strong>Charakter dnia:</strong> dzień dzieli się na pół — rano <strong>Marek sam jedzie po auto</strong>, reszta rodziny zostaje w Awlabari. Po południu muzeum, potem pierwsza jazda autem i wieczór na Mtatsmindzie.</p>
+    <div class="mapwrap">
+      <div class="maphead"><h4>🗺️ Trasa Dnia 3 — wtorek 4.08</h4><span class="hint">Lotnisko → Rustaveli → Kronika Gruzji → Mtatsminda · najwięcej przejazdów</span></div>
+      <div class="mapviews" id="map-d3-views"></div>
+      <div class="mapbox" id="map-d3"></div>
+      <div class="maplegend" id="map-d3-leg"></div>
+      <div class="mapnote">Piny są orientacyjne (±100 m) — do nawigacji używaj linku „Otwórz w Google Maps" w dymku punktu. Kliknij mapę, żeby włączyć zoom kółkiem.</div>
+    </div>
+
+    <table>
+      <thead><tr><th style="width:92px">Godz.</th><th>Punkt</th><th style="width:105px">Koszt</th><th>Uwagi</th></tr></thead>
+      <tbody>
+        <tr><td>9:15</td><td>🚕 <strong>Marek sam Boltem → TBS</strong>, hala przylotów</td><td>~40 GEL</td><td>Wyjechać z zapasem — rano ruch w stronę lotniska</td></tr>
+        <tr><td>9:30–11:00</td><td>🎒 <strong>Magdalena + Jan + Zofia: pakowanie plecaków</strong> w apartamencie</td><td>—</td><td>Cała godzina i pół tylko na to — wieczorem zostaje sam załadunek do bagażnika. Sameba już zwiedzona w poniedziałek</td></tr>
+        <tr style="background:#FFF4E8"><td><strong>10:00</strong></td><td>🚗 <strong>Odbiór Toyoty Corolli — RentMotors</strong> (rezerwacja <strong>D013804085</strong>, deadline <strong>10:58</strong>)</td><td>kaucja 450 USD<br>blokada na karcie</td><td>Patrz ostrzeżenie niżej</td></tr>
+        <tr><td>~11:00</td><td>🚗 Powrót autem, <strong>parking pod apartamentem</strong> (bezpłatny, prywatny)</td><td>—</td><td>Do wieczora auto stoi</td></tr>
+        <tr><td>11:30</td><td>🚕 Bolt → metro Rustaveli, dalej 300 m pieszo</td><td>~12 GEL</td><td>⚠️ Rustaveli zamknięta dla aut — <strong>nie jechać tam własnym autem</strong></td></tr>
+        <tr><td>11:45–14:00</td><td>🏛️ <strong>Muzeum Narodowe — Skarbiec + Muzeum Okupacji Sowieckiej</strong></td><td><strong>110 GEL</strong></td><td>2× 40 GEL + 2× 15 GEL. ⚠️ <strong>Legitymacje szkolne Jana i Zofii!</strong> Ost. wejście 17:30</td></tr>
+        <tr><td>14:00–15:15</td><td>🍽️ Lunch w okolicy Vera / Rustaveli</td><td>~150 GEL</td><td></td></tr>
+        <tr><td>15:15</td><td>🚕 Bolt → apartament, <strong>przesiadka do auta</strong></td><td>~12 GEL</td><td></td></tr>
+        <tr><td>15:45–16:10</td><td>🚗 <strong>Dojazd pod Kronikę Gruzji</strong> — obwodnicą wzdłuż Zalewu Tbiliskiego</td><td>~25 GEL paliwo<br>(w obie strony)</td><td>Z Awlabari na północny wschód, ok. 20 min, bez wjazdu w centrum. ⚠️ <strong>Sam zalew nie jest punktem zwiedzania</strong> — to sowiecki zbiornik irygacyjny: nagie wzgórza, zero cienia, kąpiel tylko w płatnych klubach na północnym brzegu. Nie stawajcie tam, jedziecie na wzgórze nad nim</td></tr>
+        <tr><td>16:10–17:05</td><td>🗿 <strong>Kronika Gruzji</strong> — 16 kolumn po 35 m, dzieje Gruzji kute w bazalcie</td><td>gratis</td><td>Godzina w zupełności wystarcza. Późne popołudnie to najlepsze światło. Miejsce puste, ogromne, <strong>bez barierek</strong> — pilnować dzieci przy krawędzi</td></tr>
+        <tr><td>17:30–18:00</td><td>🚗 Powrót, parking pod apartamentem</td><td>—</td><td></td></tr>
+        <tr><td>18:15</td><td>🚕 Bolt → dolna stacja funikularu, Chonkadze 1</td><td>~12 GEL</td><td>Autem tam nie jechać — parkowania praktycznie nie ma</td></tr>
+        <tr><td>18:45</td><td>🚞 <strong>Funikular na Mtatsmindę</strong> + karty Mtatsminda</td><td>~<strong>52 GEL</strong></td><td>4× 11 GEL + 4× karta 2 GEL. ⚠️ <strong>Metromoney tu NIE działa</strong></td></tr>
+        <tr><td>18:50–19:20</td><td>🪦 <strong>Panteon na Mtatsmindzie</strong> — wysiadka na stacji pośredniej</td><td>gratis</td><td>Groby Gribojedowa, Ilii Czawczawadzego, matki Stalina. Kościół św. Dawida</td></tr>
+        <tr><td>19:30–21:00</td><td>🎡 <strong>Park Mtatsminda</strong> — diabelski młyn, karuzele, zjeżdżalnie</td><td>60–80 GEL</td><td>Atrakcje 3–10 GEL od sztuki. Wstęp do parku gratis</td></tr>
+        <tr style="background:#FFF4E8"><td><strong>~20:25</strong></td><td>🌇 <strong>Zachód słońca z najwyższego punktu miasta</strong> (770 m n.p.m.)</td><td>gratis</td><td>Inna panorama niż wczorajsza z Narikali — całe miasto z góry</td></tr>
+        <tr><td>21:00–22:15</td><td>🍽️ Kolacja na górze (restauracja przy diabelskim młynie) albo na dole</td><td>~200 GEL</td><td>Na górze drożej, ale widok w cenie</td></tr>
+        <tr><td>22:30</td><td>🚞 Zjazd funikularem (czynny do 23:30) + Bolt</td><td>~12 GEL</td><td></td></tr>
+        <tr><td>22:45–23:30</td><td>🎒 <strong>Pakowanie do auta</strong></td><td>—</td><td>⚠️ Środa <strong>8:30 wyjazd</strong> do Stepancmindy</td></tr>
+      </tbody>
+    </table>
+    <div class="cost">Koszt dnia: ~680–710 GEL (~920–960 zł)</div>
+
+    <h3>⚠️ Odbiór auta — Marek sam, więc trzy rzeczy przy sobie</h3>
+    <div class="box warn">
+      <ol>
+        <li><strong>Karta z limitem na kaucję 450 USD</strong> — blokada, nie obciążenie, ale limit musi być wolny. Do autoryzacji może przyjść SMS na <strong>polski numer</strong> — mieć włączony roaming SMS, gruziński eSIM tu nie pomoże.</li>
+        <li><strong>Prawo jazdy + paszport.</strong> Deadline <strong>10:58</strong> — po nim rezerwacja przepada.</li>
+        <li><strong>Zdjęcia auta przed odjazdem</strong> — obejść dookoła, sfotografować każdą rysę, felgi, szybę i stan paliwa, najlepiej z widoczną datą. W pojedynkę zajmuje to ~15 min, więc nie spieszyć się z podpisem.</li>
+      </ol>
+    </div>
+
+    <h3>⚠️ Pierwsza jazda po Tbilisi</h3>
+    <div class="box warn">
+      <p>Ruch w Tbilisi jest agresywny: pasy traktowane orientacyjnie, wymuszenia pierwszeństwa, motocykle między autami. Plan celowo <strong>omija centrum</strong> — trasa Awlabari → Kronika Gruzji idzie obwodnicą wzdłuż zalewu, a pod funikular i do muzeum jedziecie Boltem. <strong>Nie wjeżdżać autem ani w Rustaveli (zamknięta), ani w uliczki Starego Miasta.</strong></p>
+    </div>
+
+    <h3>🧯 Co wypada, jeśli dzień się sypie</h3>
+    <table>
+      <thead><tr><th style="width:250px">Sytuacja</th><th>Co znika</th></tr></thead>
+      <tbody>
+        <tr><td>Odbiór auta przeciąga się (kolejka, kaucja, dokumenty)</td><td>Muzeum zaczyna się o 12:30 — zamyka o 18:00, spokojnie starczy</td></tr>
+        <tr><td>Muzeum wciąga bardziej niż zakładacie</td><td><strong>Kronika Gruzji</strong> — jedyny punkt dnia bez godzin i bez biletu. ⚠️ Ale <strong>nie licząc na „zrobimy ją 18.08 przed wylotem"</strong>: wracacie wtedy z Borjomi od południowego zachodu, Kronika leży na północnym wschodzie (30–40 min objazdu), auto oddajecie o 16:00, samolot o 18:00, a zwiedzalibyście betonowy plac bez cienia w południowym upale. Albo we wtorek, albo wcale</td></tr>
+        <tr><td>Wszyscy padają po muzeum</td><td>Kronika + park rozrywki, zostaje sam funikular, Panteon i zachód słońca</td></tr>
+        <tr><td>—</td><td><strong>Mtatsminda o zachodzie zostaje</strong> — to domknięcie Tbilisi</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box tip"><p><strong>Uwaga o środzie:</strong> wtorek kończy się ok. 23:30, a środa zaczyna wyjazdem o <strong>8:30</strong>. Plecaki dzieci powinny być spakowane <strong>rano we wtorek</strong>, kiedy Magdalena i tak zostaje z nimi w apartamencie — wieczorem zostanie wtedy tylko załadunek do bagażnika.</p></div>
+  </div>
+</div>
+
+<section id="mustsee">
+  <h2>🏆 Pełna lista must-see<span class="sub">Punkt odniesienia — stan po ustaleniu wszystkich trzech dni</span></h2>
+
+  <h3>Poziom 1 — absolutne must-see</h3>
+  <table class="tier1">
+    <thead><tr><th style="width:36px">#</th><th>Atrakcja</th><th style="width:80px">Czas</th><th style="width:170px">Koszt</th><th style="width:110px">Kiedy</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Abanotubani — łaźnie siarkowe, prywatna kabina</strong></td><td>1 h</td><td>200 GEL/h + 60 GEL kisa</td><td class="ok">✅ D1 · nr 737719</td></tr>
+      <tr><td>2</td><td><strong>Twierdza Narikala + kolejka linowa z Rike</strong></td><td>1,5–2 h</td><td>kolejka 2,5 GEL (tylko Metromoney)</td><td class="ok">✅ D2 wieczór</td></tr>
+      <tr><td>3</td><td><strong>Kartlis Deda (Matka Gruzji)</strong></td><td>20 min</td><td>gratis</td><td class="ok">✅ D2</td></tr>
+      <tr><td>4</td><td><strong>Wąwóz Legvtakhevi + wodospad</strong></td><td>30 min</td><td>gratis</td><td class="ok">✅ D1</td></tr>
+      <tr><td>5</td><td><strong>Stare Miasto: Anchiskhati, Sioni, meczet Jumah, Shardeni, Erekle II, Betlemi</strong></td><td>2–3 h</td><td>gratis</td><td class="ok">✅ D1 + D2</td></tr>
+      <tr><td>6</td><td><strong>Metekhi + pomnik Wachtanga Gorgasalego</strong></td><td>30 min</td><td>gratis</td><td class="ok">✅ D2 rano</td></tr>
+      <tr><td>7</td><td><strong>Katedra Sameba</strong></td><td>1 h</td><td>gratis, 8:00–22:00</td><td class="ok">✅ D2 rano, cała rodzina</td></tr>
+      <tr><td>8</td><td><strong>Most Pokoju + bulwar nad Kurą</strong></td><td>30 min</td><td>gratis</td><td class="ok">✅ D2</td></tr>
+      <tr><td>9</td><td><strong>Mtatsminda: funikular + park + Panteon</strong></td><td>3–4 h</td><td>funikular 10–12 GEL + karta 2 GEL</td><td class="ok">✅ D3 wieczór</td></tr>
+      <tr><td>10</td><td><strong>Muzeum Narodowe: Skarbiec + Muzeum Okupacji</strong></td><td>2 h</td><td>40 GEL dorosły / 15 GEL uczeń</td><td class="ok">✅ D3</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Poziom 2 — mocne uzupełnienie</h3>
+  <ul>
+    <li><s><strong>Ogród Botaniczny</strong></s> — <strong>wypadł z planu (decyzja 26.07).</strong> 4 GEL / 1 GEL ulgowy, 9:00–20:00, wejście górną bramą przy Narikali. Rezerwa awaryjna na wypadek ekstremalnego upału.</li>
+    <li><strong>Dry Bridge Market</strong> — pchli targ, 11:00–17:00 codziennie, <strong>niedziela najlepsza</strong>, poniedziałek najsłabszy. <span class="ok">✅ D1</span></li>
+    <li><s><strong>Dezerter Bazaar</strong></s> — <strong>wypadł z planu (decyzja 27.07).</strong> Trzeci targ w dwa dni, 5 km od bazy. Zakupy przenoszą się na Mestię (sól swanecka), zielony bazar w Kutaisi 13.08 (przyprawy, tkemali, suszone owoce) i targi owocowe w Kazbegi i Kedzie. Gdyby jednak: 8:00–16:00 codziennie, najlepszy towar ok. 9:00, Station Square.</li>
+    <li><strong>Wieża zegarowa Gabriadze</strong> — anioł co godzinę, spektakl „Krąg życia" <strong>12:00 i 19:00</strong>, gratis. <span class="ok">✅ D2, spektakl o 12:00.</span> Sam teatr marionetek: repertuar kończy się 31.07, w sierpniu prawdopodobnie przerwa wakacyjna.</li>
+    <li><strong>Kronika Gruzji</strong> — 16 kolumn po 35 m nad Zalewem Tbiliskim, gratis, 24/7. <span class="ok">✅ D3 popołudniu, własnym autem</span> — taxi niepotrzebne.</li>
+    <li><strong>Fabrika</strong> — dawna szwalnia, dziś dziedziniec z barami. Na wieczór.</li>
+    <li><strong>Muzeum Etnografii pod gołym niebem</strong> (Vake) — ~20 GEL, wt–nd 10:00–18:00. Zżera pół dnia.</li>
+  </ul>
+
+  <h3>Poziom 3 — realistycznie się nie zmieści</h3>
+  <p>Żółwie Jezioro z kolejką z Parku Vake (1 GEL) · sowieckie mozaiki · Muzeum Wina · Park Vake · Jezioro Lisi.</p>
+</section>
+
+<section>
+  <h2>💡 Praktyka</h2>
+  <ul>
+    <li><strong>Metromoney</strong> — jedna karta (2 GEL) obsługuje kolejkę Rike–Narikala, metro, autobusy i kolejkę na Żółwie Jezioro. Kupić pierwszego dnia, w którym jedziecie kolejką. <strong>Karta Mtatsminda to osobna karta</strong> — Metromoney tam nie działa.</li>
+    <li><strong>Bolt</strong> działa w całym mieście, kursy po centrum 8–15 GEL. Znacznie taniej niż taxi z ulicy.</li>
+    <li><strong>Legitymacje szkolne Jana i Zofii</strong> — bilet ulgowy w Muzeum Narodowym to 15 zamiast 40 GEL. Różnica 50 GEL.</li>
+    <li><strong>Strój do cerkwi</strong> — kobiety chusta na głowę i spódnica poniżej kolan (zwykle dostępne przy wejściu), mężczyźni bez szortów.</li>
+    <li><strong>Churchkhela</strong> powstaje we wrześniu i październiku, w czasie winobrania, i dojrzewa 2–3 miesiące. W sierpniu kupujecie zeszłoroczną produkcję — wybierać sztuki miękkie, nie stwardniałe.</li>
+  </ul>
+</section>
+
+</div>
+
+<footer>Gruzja 2026 · plan zwiedzania Tbilisi · ostatnia aktualizacja 27.07.2026 · <a href="Plan_Podrozy_Gruzja_2026.html">← powrót do planu głównego</a></footer>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function(){
+  var BASE = {t:'', n:'Best Point — apartament', d:'Zhoneti 15, Awlabari · tel. +995 597 31 13 44', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', home:true};
+
+  var MODE = {
+    start: null,
+    walk:  {label:'🚶 pieszo',           style:function(col){return {color:col,      weight:4, opacity:.85}}},
+    bolt:  {label:'🚕 Bolt',             style:function(col){return {color:'#5A6B7A',weight:3, opacity:.75, dashArray:'8,8'}}},
+    car:   {label:'🚗 własne auto',      style:function(col){return {color:'#7A1E3E',weight:4, opacity:.8,  dashArray:'14,7'}}},
+    cable: {label:'🚡 kolejka linowa',   style:function(col){return {color:'#C85A1A',weight:5, opacity:.9,  dashArray:'2,10', lineCap:'round'}}},
+    funi:  {label:'🚞 funikular',        style:function(col){return {color:'#C85A1A',weight:5, opacity:.9,  dashArray:'2,10', lineCap:'round'}}}
+  };
+
+  var DAYS = {
+    'map-d1': {
+      color:'#C85A1A',
+      views:[{label:'🗺️ Cały dzień'},{label:'🏛️ Starówka + łaźnie', idx:[3,4,5,6,7]},{label:'🎪 Rustaveli + Dry Bridge', idx:[1,2]}],
+      pts:[
+        BASE,
+        {t:'14:15', n:"Prospero's Books + Caliban's Coffee", d:'Rustaveli 34 — odbiór przewodnika Bradt.<br>⚠️ Rustaveli zamknięta dla aut, Bolt zostawia przy metrze', c:[41.7008,44.7930], q:"Prospero's Books Tbilisi", m:'bolt'},
+        {t:'15:45', n:'Dry Bridge Market', d:'Pchli targ — niedziela to komplet wystawców. Zamyka 17:00', c:[41.6979,44.8043], q:'Dry Bridge Market Tbilisi', m:'walk'},
+        {t:'17:15', n:'Kantor przy Meidanie', d:'Najlepsze kursy w mieście', c:[41.6903,44.8073], q:'Meidan Square Tbilisi', m:'walk'},
+        {t:'17:35', n:'Meidan Bazaar (podziemny)', d:'Churchkhela — wybierać miękkie sztuki', c:[41.6905,44.8079], q:'Meidan Bazaar Tbilisi', m:'walk'},
+        {t:'18:00', n:'Wąwóz Legvtakhevi + wodospad', d:'Kładki w skalnym kanionie, 3 min od łaźni', c:[41.6884,44.8071], q:'Leghvtakhevi Waterfall Tbilisi', m:'walk'},
+        {t:'18:45', n:'♨️ Łaźnie Chreli Abano', d:'✅ Rezerwacja <b>737719</b> · pokój N5 „A. Pushkin"<br>1 h, 200 GEL + 60 GEL kisa (tylko rodzice)', c:[41.6891,44.8087], q:'Chreli Abano Tbilisi', m:'walk', big:true},
+        {t:'20:00', n:'Kolacja w Abanotubani', d:'Chinkali, lobiani, Rkatsiteli. Zachód ~20:25', c:[41.6896,44.8082], q:'Abanotubani Tbilisi', m:'walk'},
+        {t:'21:45', n:'Powrót do apartamentu', d:'Bolt ~10 GEL', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'bolt', silent:true},
+        {t:'~22:00', n:'⛪ Sameba (opcjonalnie)', d:'340 m od apartamentu, podświetlona, czynna do 22:00', c:[41.6977,44.8186], q:'Holy Trinity Cathedral Tbilisi Sameba', m:'walk'}
+      ]
+    },
+    'map-d2': {
+      color:'#0A7B8C',
+      views:[{label:'🗺️ Cały dzień'},{label:'🏛️ Starówka + Narikala', idx:[2,3,4,5,6,7,9,10,11,12,13,14]},{label:'🚡 Rike → Narikala → Betlemi', idx:[9,10,11,12,13]}],
+      pts:[
+        BASE,
+        {t:'9:45', n:'⛪ Katedra Sameba — całą rodziną', d:'340 m od mieszkania, pieszo. Rano pusta i chłodna.<br>⏰ Wyjść najpóźniej o 10:45 — spektakl o 12:00 nie czeka', c:[41.6977,44.8186], q:'Holy Trinity Cathedral Tbilisi Sameba', m:'walk', big:true},
+        {t:'11:15', n:'⛪ Metekhi + pomnik Gorgasalego', d:'Zejście ~900 m z górki. Klif nad Kurą', c:[41.6912,44.8098], q:'Metekhi Church Tbilisi', m:'walk'},
+        {t:'11:40', n:'🌉 Most Pokoju — przejście', d:'⚠️ Po stronie Rike plac budowy — bez postoju', c:[41.6929,44.8085], q:'Bridge of Peace Tbilisi', m:'walk'},
+        {t:'12:00', n:'🕰️ Wieża Gabriadze — spektakl', d:'„Krąg życia" tylko 12:00 i 19:00 — PUNKT SZTYWNY', c:[41.6939,44.8046], q:'Gabriadze Clock Tower Tbilisi', m:'walk', big:true},
+        {t:'12:15', n:'⛪ Anchiskhati', d:'Najstarszy kościół w mieście, VI w. 50 m od wieży', c:[41.6942,44.8050], q:'Anchiskhati Basilica Tbilisi', m:'walk'},
+        {t:'12:45', n:'Lunch — Shardeni / Erekle II', d:'Wąskie uliczki z ogródkami', c:[41.6928,44.8062], q:'Shardeni Street Tbilisi', m:'walk'},
+        {t:'14:00', n:'⛪ Sioni (z zewnątrz)', d:'⚠️ Remont do ~końca października — rusztowania', c:[41.6923,44.8065], q:'Sioni Cathedral Tbilisi', m:'walk'},
+        {t:'15:00', n:'🛌 Siesta w apartamencie', d:'Szczyt upału ~33 °C, dwie godziny na klimie', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'bolt', silent:true},
+        {t:'17:20', n:'🚡 Rike — dolna stacja kolejki', d:'Karty Metromoney 2 GEL + przejazd 2,5 GEL.<br>Jechać teraz — ogonek jest 18:00–20:00', c:[41.6934,44.8093], q:'Rike Park Cable Car Station Tbilisi', m:'bolt'},
+        {t:'17:40', n:'🏰 Twierdza Narikala', d:'Mury z IV w., baszty, kościół św. Mikołaja', c:[41.6876,44.8067], q:'Narikala Fortress Tbilisi', m:'cable'},
+        {t:'18:20', n:'🗿 Kartlis Deda + zachód ~20:25', d:'10 min grzbietem. Taras widokowy, najlepszy punkt w mieście', c:[41.6890,44.8036], q:'Kartlis Deda Mother of Georgia Tbilisi', m:'walk', big:true},
+        {t:'20:40', n:'🪜 Schody Betlemi', d:'⚠️ Stromo i nierówno — zejść zanim zrobi się ciemno', c:[41.6893,44.8053], q:'Betlemi Stairs Tbilisi', m:'walk'},
+        {t:'20:50', n:'🕌 Meczet Jumah', d:'Z zewnątrz, po drodze w dół', c:[41.6884,44.8077], q:'Jumah Mosque Tbilisi', m:'walk'},
+        {t:'21:00', n:'Kolacja w Starym Mieście', d:'', c:[41.6898,44.8074], q:'Old Town Tbilisi restaurants', m:'walk'},
+        {t:'22:45', n:'Powrót do apartamentu', d:'Bolt ~10 GEL', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'bolt', silent:true}
+      ]
+    },
+    'map-d3': {
+      color:'#7A1E3E',
+      views:[{label:'🗺️ Cały dzień (z lotniskiem)'},{label:'🏙️ Centrum + Mtatsminda', idx:[0,3,4,8,9,10]},{label:'🗿 Kronika Gruzji', idx:[0,6]}],
+      pts:[
+        BASE,
+        {t:'10:00', n:'🚗 Odbiór auta — RentMotors, TBS', d:'Marek jedzie SAM. Rezerwacja D013804085, deadline 10:58.<br>Kaucja 450 USD + SMS na polski numer', c:[41.6692,44.9547], q:'Tbilisi International Airport arrivals', m:'bolt', big:true},
+        {t:'11:00', n:'Powrót autem, parking pod apartamentem', d:'Bezpłatny prywatny parking', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'car', silent:true},
+        {t:'11:45', n:'🏛️ Muzeum Narodowe', d:'Skarbiec + Muzeum Okupacji. 110 GEL.<br>⚠️ Rustaveli zamknięta — nie jechać tam autem', c:[41.6947,44.8003], q:'Georgian National Museum Tbilisi', m:'bolt', big:true},
+        {t:'14:00', n:'Lunch — Vera / Rustaveli', d:'', c:[41.7010,44.7930], q:'Vera district Tbilisi restaurants', m:'walk'},
+        {t:'15:15', n:'Przesiadka do auta w apartamencie', d:'', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'bolt', silent:true},
+        {t:'16:10', n:'🗿 Kronika Gruzji', d:'16 kolumn po 35 m na wzgórzu nad Zalewem Tbiliskim.<br>⚠️ Sam zalew to nagi zbiornik irygacyjny — nie zatrzymywać się po drodze.<br>Bez barierek — pilnować dzieci przy krawędzi. ~55 min wystarcza', c:[41.7897,44.8039], q:'Chronicle of Georgia monument Tbilisi', m:'car', big:true},
+        {t:'17:35', n:'Powrót, przerwa w apartamencie', d:'Prysznic i przepakowanie przed wieczorem na Mtatsmindzie', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'car', silent:true},
+        {t:'18:45', n:'🚞 Funikular — dolna stacja', d:'Chonkadze 1. Osobna karta Mtatsminda 2 GEL —<br>⚠️ Metromoney tu NIE działa. Autem nie jechać, brak parkingu', c:[41.7024,44.7897], q:'Mtatsminda Funicular lower station Tbilisi', m:'bolt'},
+        {t:'18:50', n:'🪦 Panteon na Mtatsmindzie', d:'Wysiadka na stacji pośredniej. Gribojedow, Czawczawadze', c:[41.6972,44.7887], q:'Mtatsminda Pantheon Tbilisi', m:'funi'},
+        {t:'19:30', n:'🎡 Park Mtatsminda + zachód ~20:25', d:'770 m n.p.m. — najwyższy punkt Tbilisi.<br>Diabelski młyn, karuzele, kolacja na górze', c:[41.6947,44.7830], q:'Mtatsminda Park Tbilisi', m:'funi', big:true},
+        {t:'22:30', n:'Powrót, pakowanie do auta', d:'⚠️ Środa 8:30 wyjazd do Stepancmindy', c:[41.6952,44.8168], q:'Best Point Tbilisi Zhoneti 15', m:'bolt', silent:true}
+      ]
+    }
+  };
+
+  function gmaps(q, c){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+
+  function build(id, cfg){
+    var el = document.getElementById(id);
+    if(!el || typeof L === 'undefined') return;
+
+    var map = L.map(id, {scrollWheelZoom:false, zoomControl:true});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution:'© <a href="https://www.openstreetmap.org/copyright">OSM</a> · © <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains:'abcd', maxZoom:19
+    }).addTo(map);
+    map.on('click', function(){ map.scrollWheelZoom.enable(); });
+    map.on('mouseout', function(){ map.scrollWheelZoom.disable(); });
+
+    var used = {}, num = 0, allPts = [];
+
+    // odcinki
+    for (var i=1;i<cfg.pts.length;i++){
+      var p = cfg.pts[i], prev = cfg.pts[i-1], md = MODE[p.m];
+      if(!md) continue;
+      used[p.m] = true;
+      L.polyline([prev.c, p.c], md.style(cfg.color)).addTo(map)
+       .bindTooltip(md.label + ' → ' + p.n, {sticky:true});
+    }
+
+    // piny
+    for (var j=0;j<cfg.pts.length;j++){
+      var q = cfg.pts[j], isHome = q.home || q.silent, lbl, cls;
+      if(isHome){ lbl='🏠'; cls='home'; } else { num++; lbl=String(num); cls=''; }
+      var size = q.big ? 32 : 26;
+      var html = '<div class="'+cls+'" style="background:'+(q.big?'#0D2438':cfg.color)+
+                 ';width:'+size+'px;height:'+size+'px;line-height:'+(size-4)+'px'+
+                 (q.big?';font-size:14px':'')+'">'+lbl+'</div>';
+      var mk = L.marker(q.c, {icon:L.divIcon({className:'pin', html:html, iconSize:[size,size], iconAnchor:[size/2,size/2]})}).addTo(map);
+      mk.bindPopup('<span class="t">'+(q.t||'baza')+'</span><br><b>'+q.n+'</b>'+
+                   (q.d?'<br>'+q.d:'')+
+                   '<br><a href="'+gmaps(q.q,q.c)+'" target="_blank" rel="noopener">Otwórz w Google Maps ↗</a>');
+      allPts.push(q.c);
+    }
+
+    function fit(idxs){
+      var pts = (idxs && idxs.length>1) ? idxs.map(function(i){return cfg.pts[i].c}) : allPts;
+      map.fitBounds(L.latLngBounds(pts), {padding:[38,38]});
+    }
+    var vbox = document.getElementById(id+'-views');
+    var views = cfg.views || [{label:'🗺️ Cały dzień'}];
+    var btns = [];
+    views.forEach(function(v, vi){
+      var b = document.createElement('button');
+      b.textContent = v.label;
+      if(vi===0) b.className = 'on';
+      b.onclick = function(){ btns.forEach(function(x){x.className=''}); b.className='on'; fit(v.idx); };
+      btns.push(b);
+      if(vbox) vbox.appendChild(b);
+    });
+    fit(views[0].idx);
+    setTimeout(function(){ map.invalidateSize(); fit(views[0].idx); }, 250);
+
+    // legenda
+    var leg = document.getElementById(id+'-leg');
+    if(leg){
+      var parts = [];
+      ['walk','bolt','cable','funi','car'].forEach(function(k){
+        if(!used[k]) return;
+        var st = MODE[k].style(cfg.color);
+        parts.push('<span><i style="border-top-color:'+st.color+
+          (st.dashArray?';border-top-style:dashed':'')+'"></i>'+MODE[k].label+'</span>');
+      });
+      parts.push('<span><i style="border-top-width:0"></i>🏠 apartament (powroty w ciągu dnia)</span>');
+      parts.push('<span><i style="border-top-width:0"></i><b style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#0D2438;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)"></b> punkt kluczowy dnia</span>');
+      leg.innerHTML = parts.join('');
+    }
+  }
+
+  function init(){ for (var id in DAYS) build(id, DAYS[id]); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+</body>
+</html>

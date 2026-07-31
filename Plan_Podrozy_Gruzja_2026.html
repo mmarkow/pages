@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Gruzja 2026 — Plan Podróży</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D2438;--navy2:#1A3A54;--terra:#C85A1A;--terra2:#E07B39;
+  --cream:#FAF7F2;--cream2:#FFF4E8;--wine:#7A1E3E;--teal:#0A7B8C;
+  --slate:#2C5270;--text:#1C1C1C;--muted:#666;--light:#aaa;
+  --border:#E8E2D8;--radius:14px;
+  --sh:0 4px 24px rgba(0,0,0,.09);--sh2:0 16px 56px rgba(0,0,0,.16)
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);line-height:1.7}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;line-height:1.3}
+img{display:block;width:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+
+/* ── NAV ── */
+nav{
+  position:fixed;inset:0 0 auto;z-index:200;height:56px;
+  background:rgba(13,36,56,.96);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+  border-bottom:1px solid rgba(255,255,255,.07)
+}
+.nav-logo{color:#fff;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.nav-logo em{font-style:normal;font-size:22px}
+.nav-links{display:flex;gap:2px}
+.nav-links a{color:rgba(255,255,255,.65);font-size:11.5px;font-weight:500;letter-spacing:.3px;padding:5px 10px;border-radius:20px;transition:.2s;white-space:nowrap}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+/* ── HERO ── */
+.hero{position:relative;height:100vh;min-height:620px;display:flex;align-items:flex-end;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url('https://commons.wikimedia.org/wiki/Special:FilePath/Ushguli%20Svaneti%20Georgia.JPG?width=1800') center/cover no-repeat}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(170deg,rgba(13,36,56,.25) 0%,rgba(13,36,56,.85) 100%)}
+.hero-body{position:relative;width:100%;padding:0 60px 72px;max-width:900px}
+.hero-eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--terra2);font-weight:600;margin-bottom:14px}
+.hero-title{font-size:clamp(64px,10vw,112px);color:#fff;font-weight:700;letter-spacing:-2px;line-height:1;margin-bottom:10px}
+.hero-sub{font-size:20px;color:rgba(255,255,255,.7);font-weight:300;letter-spacing:2px;margin-bottom:32px}
+.hero-pills{display:flex;gap:10px;flex-wrap:wrap}
+.hero-pill{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:7px 18px;border-radius:40px;font-size:13px;font-weight:500;letter-spacing:.3px;backdrop-filter:blur(6px)}
+.hero-scroll{position:absolute;right:60px;bottom:72px;display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,.4);font-size:10px;letter-spacing:2.5px;text-transform:uppercase}
+.hero-scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,rgba(255,255,255,.4),transparent);animation:scrollline 2s ease-in-out infinite}
+@keyframes scrollline{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.6)}}
+
+/* ── GENERIC LAYOUT ── */
+.section{padding:88px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+.eyebrow{font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:var(--terra);font-weight:600;margin-bottom:12px}
+.section-title{font-size:clamp(34px,5vw,54px);color:var(--navy);margin-bottom:16px}
+.section-intro{font-size:17px;color:var(--muted);max-width:640px;line-height:1.85}
+
+/* ── OVERVIEW STRIP ── */
+.overview{background:var(--navy);padding:64px 0}
+.overview .eyebrow{color:rgba(255,255,255,.45)}
+.overview .section-title{color:#fff}
+.overview .section-intro{color:rgba(255,255,255,.55)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;margin-top:44px;border:1px solid rgba(255,255,255,.08)}
+.ov-card{padding:28px 24px;background:rgba(255,255,255,.04);position:relative;border-top:3px solid transparent;transition:.25s}
+.ov-card:hover{background:rgba(255,255,255,.08)}
+.ov-card.c1{border-color:var(--terra2)}.ov-card.c2{border-color:#4A90D9}.ov-card.c3{border-color:#7A1E3E}
+.ov-card.c4{border-color:#C96D9B}.ov-card.c5{border-color:#4ECDC4}.ov-card.c6{border-color:#26C6DA}.ov-card.c7{border-color:#7CB342}
+.ov-days{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+.ov-icon{font-size:26px;margin-bottom:12px}
+.ov-name{font-family:'Playfair Display',serif;font-size:18px;color:#fff;margin-bottom:8px}
+.ov-desc{font-size:12.5px;color:rgba(255,255,255,.5);line-height:1.65}
+
+/* ── TOP 10 ── */
+.top10-section{background:linear-gradient(135deg,#2C1810 0%,#4A2818 100%);padding:88px 0;color:#fff;position:relative;overflow:hidden}
+.top10-section::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(212,175,55,.08) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(232,180,72,.06) 0%,transparent 50%);pointer-events:none}
+.top10-section .eyebrow{color:#D4AF37}
+.top10-section .section-title{color:#fff}
+.top10-section .section-intro{color:rgba(255,255,255,.65)}
+.top10-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin-top:48px;position:relative}
+.top10-card{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.2);border-radius:var(--radius);padding:24px 26px;display:flex;gap:18px;align-items:flex-start;transition:.25s;backdrop-filter:blur(4px)}
+.top10-card:hover{background:rgba(255,255,255,.08);border-color:rgba(212,175,55,.45);transform:translateY(-3px)}
+.top10-rank{flex-shrink:0;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#D4AF37 0%,#B8860B 100%);color:#2C1810;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(212,175,55,.35)}
+.top10-body{flex:1;min-width:0}
+.top10-day{font-size:10px;letter-spacing:2px;color:#D4AF37;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.top10-name{font-family:'Playfair Display',serif;font-size:18px;color:#fff;margin-bottom:8px;line-height:1.3}
+.top10-desc{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6}
+.top10-runner{margin-top:36px;padding:20px 26px;background:rgba(212,175,55,.07);border-left:3px solid #D4AF37;border-radius:8px;font-size:13.5px;color:rgba(255,255,255,.7);line-height:1.7}
+.top10-runner strong{color:#D4AF37}
+
+.attr.top10-highlight{position:relative;background:linear-gradient(90deg,rgba(212,175,55,.06) 0%,transparent 30%);border-left:3px solid #D4AF37}
+.attr.top10-highlight .attr-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top10-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#D4AF37 0%,#B8860B 100%);color:#2C1810;font-size:9.5px;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:30px;text-transform:uppercase;flex-shrink:0;box-shadow:0 2px 6px rgba(212,175,55,.3)}
+.map-leg.is-top10{border-color:#D4AF37;background:linear-gradient(90deg,rgba(212,175,55,.08) 0%,#fff 60%)}
+.map-leg.is-top10 .map-leg-name::before{content:"🏆 ";font-size:13px}
+
+/* ── MAPA ── */
+.map-section{background:var(--cream2);padding:88px 0}
+.map-wrapper{margin-top:44px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh2);border:1px solid var(--border);position:relative}
+#georgia-map{height:600px;width:100%;background:#dde6ec;z-index:1}
+.map-hint{position:absolute;top:16px;left:16px;background:rgba(13,36,56,.85);color:#fff;font-size:11px;letter-spacing:.5px;padding:7px 14px;border-radius:30px;backdrop-filter:blur(6px);z-index:400;pointer-events:none;font-weight:500}
+.map-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:32px}
+.map-leg{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.map-pin-mini{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;font-family:'Inter',sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.map-leg-text{font-size:13px;line-height:1.5}
+.map-leg-name{font-weight:600;color:var(--navy);margin-bottom:2px}
+.map-leg-desc{color:var(--muted);font-size:11.5px;line-height:1.55}
+.leaflet-popup-content-wrapper{border-radius:8px;font-family:'Inter',sans-serif}
+.leaflet-popup-content{margin:12px 16px;font-size:13px}
+.leaflet-popup-content strong{color:var(--navy);font-family:'Playfair Display',serif;font-size:15px;font-weight:600}
+
+/* ── DAY BLOCK ── */
+.days-section{background:var(--cream)}
+.day{margin-bottom:72px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh2);background:#fff}
+.day:last-child{margin-bottom:0}
+.day-hero{position:relative;height:420px;overflow:hidden}
+.day-hero img{height:100%;transition:transform .7s ease}
+.day:hover .day-hero img{transform:scale(1.04)}
+.day-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,20,36,.92) 0%,rgba(10,20,36,.1) 55%)}
+.day-hero-meta{position:absolute;inset:auto 0 0;padding:32px 40px}
+.day-badge{display:inline-flex;align-items:center;gap:6px;background:var(--terra);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:2px;padding:5px 14px;border-radius:30px;text-transform:uppercase;margin-bottom:12px}
+.day-title{font-size:clamp(22px,4vw,34px);color:#fff;font-weight:700;margin-bottom:6px}
+.day-loc{font-size:13px;color:rgba(255,255,255,.65)}
+
+.attr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0;padding:0}
+.attr{display:grid;grid-template-columns:200px 1fr;min-height:170px;border-bottom:1px solid var(--border)}
+.attr:last-child{border-bottom:none}
+.attr-img{width:200px;height:100%;object-fit:cover;flex-shrink:0}
+.attr-body{padding:24px 28px;display:flex;flex-direction:column;justify-content:center}
+.attr-time{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--terra);font-weight:700;margin-bottom:8px}
+.attr-name{font-size:16.5px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.attr-desc{font-size:13.5px;color:var(--muted);line-height:1.7}
+.attr-tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--terra);background:var(--cream2);padding:3px 10px;border-radius:20px}
+
+.day-footer{display:flex;border-top:1px solid var(--border);background:var(--navy)}
+.day-foot-item{flex:1;padding:16px 24px;border-right:1px solid rgba(255,255,255,.08)}
+.day-foot-item:last-child{border-right:none}
+.day-foot-label{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.38);font-weight:600;margin-bottom:5px}
+.day-foot-val{font-size:13px;color:rgba(255,255,255,.8);line-height:1.55}
+
+.tip{background:var(--cream2);border-left:3px solid var(--terra);padding:14px 28px;font-size:13px;color:var(--muted);line-height:1.65}
+.tip strong{color:var(--terra)}
+
+.beach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:28px 40px}
+.beach-card{border-radius:10px;overflow:hidden;box-shadow:var(--sh);background:#fff}
+.beach-card-img{height:160px;object-fit:cover;width:100%}
+.beach-card-body{padding:16px}
+.beach-card-title{font-size:15px;font-weight:600;color:var(--teal);margin-bottom:5px}
+.beach-card-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ── FOOD ── */
+.food-section{background:#fff}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:48px}
+.food-card{border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh);transition:.3s}
+.food-card:hover{transform:translateY(-5px);box-shadow:var(--sh2)}
+.food-card-img{height:220px;position:relative}
+.food-card-img img{height:100%}
+.food-card-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%)}
+.food-card-name{position:absolute;bottom:14px;left:16px;font-family:'Playfair Display',serif;font-size:24px;color:#fff;font-weight:700}
+.food-card-body{padding:20px;background:var(--cream)}
+.food-card-desc{font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:10px}
+.food-card-where{font-size:11.5px;color:var(--terra);font-weight:600;letter-spacing:.3px}
+
+/* ── ACCOM ── */
+.accom-section{background:var(--cream)}
+.accom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px;margin-top:48px}
+.accom-card{border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh);background:#fff;transition:.3s}
+.accom-card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.accom-card-img{height:200px;overflow:hidden}
+.accom-card-img img{height:100%;transition:transform .6s}
+.accom-card:hover .accom-card-img img{transform:scale(1.05)}
+.accom-body{padding:24px}
+.accom-region{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.accom-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:10px}
+.accom-desc{font-size:13.5px;color:var(--muted);line-height:1.65;margin-bottom:14px}
+.accom-price{font-size:13px;font-weight:600;color:var(--terra);background:var(--cream2);padding:5px 13px;border-radius:30px;display:inline-block}
+.accom-region.r-city{color:var(--terra)}.accom-region.r-mountain{color:var(--slate)}
+.accom-region.r-wine{color:var(--wine)}.accom-region.r-sea{color:var(--teal)}
+.accom-region.r-svaneti{color:#7A1E3E}
+
+/* ── PRACTICAL ── */
+.practical-section{background:var(--navy);padding:88px 0}
+.practical-section .eyebrow{color:rgba(255,255,255,.4)}
+.practical-section .section-title{color:#fff}
+.prac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:44px}
+.prac-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:28px}
+.prac-icon{font-size:30px;margin-bottom:14px}
+.prac-title{font-family:'Playfair Display',serif;font-size:19px;color:#fff;margin-bottom:14px}
+.prac-items{list-style:none;display:flex;flex-direction:column;gap:0}
+.prac-items li{font-size:13.5px;color:rgba(255,255,255,.6);padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.6;display:flex;gap:10px;align-items:flex-start}
+.prac-items li:last-child{border-bottom:none}
+.prac-items li::before{content:"›";color:var(--terra2);font-weight:700;font-size:16px;flex-shrink:0;line-height:1.5}
+
+/* ── BUDGET ── */
+.budget-section{background:#fff;padding:88px 0}
+.budget-table{width:100%;border-collapse:collapse;margin-top:40px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh)}
+.budget-table thead th{background:var(--navy);color:#fff;padding:15px 24px;font-size:12.5px;font-weight:600;letter-spacing:.5px;text-align:left}
+.budget-table tbody tr:nth-child(odd) td{background:var(--cream)}
+.budget-table tbody tr:nth-child(even) td{background:#fff}
+.budget-table td{padding:13px 24px;font-size:15px;border-bottom:1px solid var(--border)}
+.budget-table tfoot td{background:var(--navy);color:#fff;padding:16px 24px;font-size:16px;font-weight:700}
+.budget-hi{color:var(--terra);font-weight:700}
+
+/* ── FLIGHTS ── */
+.flights-section{background:linear-gradient(135deg,#1a3a5c 0%,#0f2640 100%);padding:72px 0;color:#fff;position:relative;overflow:hidden}
+.flights-section::before{content:"✈";position:absolute;font-size:380px;color:rgba(255,255,255,.025);right:-40px;top:-60px;font-weight:300}
+.flights-section .eyebrow{color:rgba(255,255,255,.45)}
+.flights-section .section-title{color:#fff}
+.flights-section .section-intro{color:rgba(255,255,255,.7)}
+.flights-meta{display:flex;flex-wrap:wrap;gap:32px;margin-top:24px;font-size:13.5px;color:rgba(255,255,255,.7)}
+.flights-meta strong{color:#fff;font-weight:600}
+.flights-meta-item{display:flex;align-items:center;gap:8px}
+.flights-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:42px}
+.flight-leg{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:26px 28px;backdrop-filter:blur(4px);transition:.25s}
+.flight-leg:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.flight-leg.outbound{border-left:3px solid #4ECDC4}
+.flight-leg.return{border-left:3px solid #E8B448}
+.flight-direction{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600;margin-bottom:14px}
+.flight-direction .flight-date{color:#fff;letter-spacing:1px}
+.flight-route{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-bottom:18px}
+.flight-airport{font-family:'Playfair Display',serif;font-size:24px;color:#fff;line-height:1.1}
+.flight-airport-code{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:1px;margin-top:4px}
+.flight-airport-time{font-size:18px;color:rgba(232,180,72,.95);font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.flight-arrow{font-size:20px;color:rgba(255,255,255,.4)}
+.flight-line{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);margin:0 8px;position:relative}
+.flight-line::before{content:"✈";position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:14px;color:rgba(255,255,255,.6)}
+.flight-info{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:rgba(255,255,255,.6);padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.flight-info strong{color:rgba(255,255,255,.85);font-weight:600}
+.flights-passengers{margin-top:42px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:28px;backdrop-filter:blur(4px)}
+.flights-pax-title{font-family:'Playfair Display',serif;font-size:19px;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.pax-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.pax-table thead th{text-align:left;padding:10px 12px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600;border-bottom:1px solid rgba(255,255,255,.15)}
+.pax-table tbody td{padding:12px;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+.pax-table tbody tr:last-child td{border-bottom:none}
+.pax-table .pax-name{color:#fff;font-weight:600}
+.pax-seat{display:inline-block;background:rgba(232,180,72,.18);color:#E8B448;font-weight:600;padding:2px 8px;border-radius:4px;font-size:12px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.flights-tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:28px}
+.flights-tip{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:14px 16px;font-size:13px;color:rgba(255,255,255,.7);line-height:1.6}
+.flights-tip strong{color:#fff;display:block;margin-bottom:4px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:rgba(232,180,72,.85)}
+
+/* ── DRIVER BADGE ── */
+.driver-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#7A1E3E 0%,#a02850 100%);color:#fff;font-size:10px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:30px;text-transform:uppercase;margin-left:10px;box-shadow:0 2px 6px rgba(122,30,62,.3)}
+.driver-badge::before{content:"🚙";font-size:13px}
+
+/* ── ACTIVITY ICONS (typy aktywności) ── */
+.attr-tag.act{margin-top:6px;margin-right:4px;font-size:10.5px;padding:3px 9px;font-weight:600;border-radius:20px;letter-spacing:.3px}
+.act-mountain{background:#E8E2D8;color:#2C5270}
+.act-wine{background:#F4E6EB;color:#7A1E3E}
+.act-water{background:#D8EEF2;color:#0A7B8C}
+.act-sea{background:#D2F0F0;color:#0A7B8C}
+.act-city{background:#FFE8D8;color:#C85A1A}
+.act-food{background:#FFEEC2;color:#B86E10}
+.act-museum{background:#E8DCEF;color:#6A3FA5}
+.act-monastery{background:#EEE4D6;color:#7A5530}
+.act-fortress{background:#E4DCD0;color:#5C4030}
+.act-hike{background:#DCEDC8;color:#558B2F}
+.act-transit{background:#E8E8E8;color:#666}
+.act-kid{background:#FFE0EC;color:#C2185B}
+.act-nature{background:#DCEDC8;color:#558B2F}
+.act-cave{background:#D8DCE5;color:#37474F}
+.act-arch{background:#E4D5CE;color:#6D4A3D}
+
+/* ── TRANSPORT TIMELINE ── */
+.transport-section{background:linear-gradient(135deg,#0D2438 0%,#1A3A54 100%);padding:88px 0;color:#fff;position:relative}
+.transport-section .eyebrow{color:#FFD43B}
+.transport-section .section-title{color:#fff}
+.transport-section .section-intro{color:rgba(255,255,255,.7)}
+.transport-grid{margin-top:48px;display:grid;gap:12px}
+.transport-row{display:grid;grid-template-columns:90px 140px 1fr;gap:18px;padding:16px 22px;background:rgba(255,255,255,.04);border-radius:10px;align-items:center;transition:.2s;border-left:3px solid transparent}
+.transport-row:hover{background:rgba(255,255,255,.08)}
+.transport-row.t-sedan{border-left-color:#4ECDC4}
+.transport-row.t-4x4{border-left-color:#FFD43B;background:rgba(255,212,59,.08)}
+.transport-row.t-pickup{border-left-color:#51CF66;background:rgba(81,207,102,.1)}
+.transport-row.t-return{border-left-color:#E64980;background:rgba(230,73,128,.1)}
+.transport-row.t-none{border-left-color:#555;background:rgba(255,255,255,.02);opacity:.7}
+.t-day{font-weight:700;font-size:14px;color:#fff;letter-spacing:.5px}
+.t-day small{display:block;font-size:11px;font-weight:400;color:rgba(255,255,255,.5);letter-spacing:0;margin-top:2px}
+.t-mode{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:1px}
+.t-mode .t-emoji{font-size:18px;margin-right:5px}
+.t-desc{font-size:13px;color:rgba(255,255,255,.75);line-height:1.5}
+.transport-summary{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.transport-summary-card{background:rgba(255,255,255,.06);padding:20px 22px;border-radius:10px;border:1px solid rgba(255,255,255,.1)}
+.transport-summary-card .ts-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,212,59,.85);font-weight:700;margin-bottom:8px}
+.transport-summary-card .ts-val{font-size:16px;color:#fff;line-height:1.45}
+.transport-summary-card .ts-val strong{color:#FFD43B}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);color:rgba(255,255,255,.4);text-align:center;padding:56px 32px;font-size:13.5px;line-height:2}
+footer .ft-flag{font-size:44px;margin-bottom:12px}
+footer .ft-title{font-family:'Playfair Display',serif;font-size:32px;color:rgba(255,255,255,.9);margin-bottom:4px}
+footer .ft-sub{font-style:italic;color:rgba(255,255,255,.4);margin-bottom:20px}
+footer .ft-geo{font-family:'Playfair Display',serif;font-size:18px;letter-spacing:2px;color:rgba(255,255,255,.6);margin-bottom:6px}
+
+@media(max-width:860px){
+  .nav-links{display:none}
+  .hero-body{padding:0 28px 52px}
+  .day-hero{height:280px}
+  .day-hero-meta{padding:20px 24px}
+  .attr{grid-template-columns:1fr;min-height:auto}
+  .attr-img{width:100%;height:200px}
+  .day-footer{flex-direction:column}
+  .day-foot-item{border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}
+  .tip{padding:14px 20px}
+  .beach-grid{padding:20px}
+  .wrap{padding:0 20px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><em>🇬🇪</em> Gruzja 2026</div>
+  <div class="nav-links">
+    <a href="#rezerwacje">📋 Rezerwacje</a>
+    <a href="#loty">✈ Loty</a>
+    <a href="#trasa">Trasa</a>
+    <a href="#top10">🏆 TOP 10</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#transport">🚗 Auto</a>
+    <a href="#tbilisi">Tbilisi</a>
+    <a href="#kazbegi">Kazbegi</a>
+    <a href="#svaneti">Svaneti</a>
+    <a href="#kutaisi">Kutaisi</a>
+    <a href="#morze">Morze</a>
+    <a href="#borjomi">Borjomi</a>
+    <a href="#noclegi">Noclegi</a>
+    <a href="#praktyczne">Info</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-body">
+    <div class="hero-eyebrow">Plan Podróży · Sierpień 2026</div>
+    <h1 class="hero-title">Gruzja</h1>
+    <div class="hero-sub">4 osoby · 17 dni · 1–18 sierpnia</div>
+    <div class="hero-pills">
+      <span class="hero-pill">🗼 Svaneti — Ushguli (UNESCO)</span>
+      <span class="hero-pill">🏔️ Kazbek (5047 m) + Gergeti</span>
+      <span class="hero-pill">🚣 Rafting Aczaristskali (+ opcjonalnie Aragwi)</span>
+      <span class="hero-pill">🍷 Baia's Wine · 🥟 chinkali w Pasanauri</span>
+      <span class="hero-pill">🕳️ Jaskinia Prometeusza</span>
+      <span class="hero-pill">🦕 Sataplia</span>
+      <span class="hero-pill">🌊 Morze Czarne</span>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- ═══════════════ PODSUMOWANIE REZERWACJI ═══════════════ -->
+<section id="rezerwacje" class="section" style="background:#fbf8f1">
+  <div class="wrap">
+    <div class="eyebrow">📋 Stan na 28.07.2026</div>
+    <h2 class="section-title">Podsumowanie rezerwacji</h2>
+    <p class="section-intro">Co już zarezerwowane, a co zostaje do dorezerwowania. Przeloty, auto, transfer z lotniska i 6 z 7 noclegów potwierdzone — zostaje Borjomi i atrakcje lokalne.</p>
+
+    <div style="background:#FFF8E7;border:1px solid #e5cf94;border-left:4px solid #B8860B;border-radius:12px;padding:16px 20px;margin-bottom:22px">
+      <div style="font-size:12px;font-weight:700;color:#8a6d1f;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">⚖️ Aktualizacja 28.07.2026 — rafting na Aragwi przeniesiony z D5 do D7 (jako opcja)</div>
+      <div style="font-size:13px;line-height:1.7;color:#2c2c2c">Zjazd ze Stepancmindy do Pasanauri i z powrotem to było <strong>~2,5 h czystej jazdy serpentynami</strong> na 2 h spływu, plus druga tego dnia dawka Przełęczy Krzyżowej dla Zofii. Klient nie chce jechać specjalnie na rafting. Rozważany był nocleg po drodze w Pasanauri, ale <strong>liczba nocy jest zamknięta</strong> (16, reszta potwierdzona) — noc w Pasanauri musiałaby wyjść z Kazbegi, skracając go do 2 nocy i wypychając Gergeti na popołudnie (gorsze światło, chmury na Kazbeku). <strong>Rozwiązanie:</strong> Pasanauri leży dokładnie na trasie D7, więc rafting kosztuje tam zero dodatkowych kilometrów. <strong>D7 to teraz dzień z wyborem: 🅰️ Uplistsikhe albo 🅱️ rafting</strong> — decyzja wieczorem D6 wg pogody i formy rodziny. <strong>D5 zwolniony</strong> na Gergeti rano + spokojne popołudnie (Dariali / Gveleti / Sno). Rezerwacja Cozy Home Kazbegi (3 noce) <strong>bez zmian</strong>. Poprawiony też błąd w budżecie: rafting Aragwi to ~160 GEL (~55€) za rodzinę, nie 240–320€.</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:26px">
+      <div style="background:#eef6e8;border:1px solid #cfe3bf;border-radius:14px;padding:18px 20px">
+        <div style="font-size:12px;font-weight:700;color:#5a8c40;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">✈️ Przeloty · ✅ Potwierdzone</div>
+        <div style="font-size:13px;line-height:1.6;color:#2c2c2c">LOT · rezerwacja <strong>YPIYJR</strong><br>Wylot 1.08: KTW→WAW→TBS (LO3886 / LO725, ląduje 04:25)<br>Powrót 18.08: TBS→WAW→KTW (LO718 / LO3879)<br>4 pasażerów · <strong>6 657,16 PLN</strong></div>
+      </div>
+      <div style="background:#eef6e8;border:1px solid #cfe3bf;border-radius:14px;padding:18px 20px">
+        <div style="font-size:12px;font-weight:700;color:#5a8c40;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🚗 Auto · ✅ Potwierdzone</div>
+        <div style="font-size:13px;line-height:1.6;color:#2c2c2c">Toyota Corolla · RentMotors (Discover Cars)<br>Rezerwacja <strong>D013804085</strong><br>Odbiór 4.08 10:00 TBS · zwrot 18.08 16:00 TBS<br><strong>525 USD</strong> / 14 dni · IDP wymagane</div>
+      </div>
+      <div style="background:#eef6e8;border:1px solid #cfe3bf;border-radius:14px;padding:18px 20px">
+        <div style="font-size:12px;font-weight:700;color:#5a8c40;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🏠 Noclegi · 6 z 7 ✅</div>
+        <div style="font-size:13px;line-height:1.6;color:#2c2c2c"><a href="https://www.booking.com/hotel/ge/best-point-tbilisi.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Best Point</a> (Tbilisi) ✅<br><a href="https://www.booking.com/hotel/ge/cozy-home-kazbegi-stepantsminda1.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Cozy Home Kazbegi</a> ✅<br><a href="https://www.airbnb.com/rooms/33189318" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Mestia Eco Hut</a> ✅<br><strong>Baia's Wine</strong> ✅<br><a href="https://www.booking.com/hotel/ge/terasa-kutaisi.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Hotel Terrace Kutaisi</a> ✅<br><a href="https://www.booking.com/hotel/ge/apartment-merab-batumi.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Heart of Boulvard</a> (Batumi) ✅<br>Borjomi ⏳</div>
+      </div>
+      <div style="background:#eef6e8;border:1px solid #cfe3bf;border-radius:14px;padding:18px 20px">
+        <div style="font-size:12px;font-weight:700;color:#5a8c40;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🚕 Transfer z lotniska · ✅ Potwierdzony</div>
+        <div style="font-size:13px;line-height:1.6;color:#2c2c2c">Booking.com Rides · przewoźnik <strong>Let&#39;s Go</strong><br>Rezerwacja <strong>420655407</strong> (przejazd 355074223)<br>TBS → Best Point · niedz. 2.08, odbiór 04:25<br>People Carrier (maks. 4 os.) · <strong>0,00 EUR</strong><br><span style="color:#a8501a;font-weight:600">⚠️ dodać numer lotu LO725</span></div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.5;background:#fff;border:1px solid #e0d6c2;border-radius:10px;overflow:hidden">
+      <thead><tr style="text-align:left;background:#f1ead9">
+        <th style="padding:9px 12px;color:#7a6a4a">#</th>
+        <th style="padding:9px 12px;color:#7a6a4a">Etap noclegu</th>
+        <th style="padding:9px 12px;color:#7a6a4a">Obiekt</th>
+        <th style="padding:9px 12px;color:#7a6a4a">Termin</th>
+        <th style="padding:9px 12px;color:#7a6a4a">Cena</th>
+        <th style="padding:9px 12px;color:#7a6a4a">Status</th>
+      </tr></thead>
+      <tbody>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">1</td><td style="padding:8px 12px">Tbilisi (D1–3)</td><td style="padding:8px 12px"><a href="https://www.booking.com/hotel/ge/best-point-tbilisi.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Best Point</a> · 5782619364</td><td style="padding:8px 12px"><strong>1→5.08</strong> (4 doby)</td><td style="padding:8px 12px">972 GEL (gotówka)</td><td style="padding:8px 12px;color:#5a8c40;font-weight:700">✅ Potwierdzony</td></tr>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">2</td><td style="padding:8px 12px">Kazbegi (D4–6)</td><td style="padding:8px 12px"><a href="https://www.booking.com/hotel/ge/cozy-home-kazbegi-stepantsminda1.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Cozy Home Kazbegi</a> · 6814728641</td><td style="padding:8px 12px">5→8.08</td><td style="padding:8px 12px">1006,02 GEL (gotówka)</td><td style="padding:8px 12px;color:#5a8c40;font-weight:700">✅ Potwierdzony</td></tr>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">3</td><td style="padding:8px 12px">Baghdati (D7)</td><td style="padding:8px 12px">Baia's Wine Guesthouse · WhatsApp</td><td style="padding:8px 12px">8→9.08</td><td style="padding:8px 12px">~180 GEL/os (pakiet, gotówka)</td><td style="padding:8px 12px;color:#5a8c40;font-weight:700">✅ Potwierdzony</td></tr>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">4</td><td style="padding:8px 12px">Mestia / Svaneti (D8–10)</td><td style="padding:8px 12px"><a href="https://www.airbnb.com/rooms/33189318" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Mestia Eco Hut</a> · Airbnb HMAQY8TA43</td><td style="padding:8px 12px">9→12.08</td><td style="padding:8px 12px">1234,72 PLN (karta)</td><td style="padding:8px 12px;color:#5a8c40;font-weight:700">✅ Potwierdzony</td></tr>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">5</td><td style="padding:8px 12px">Kutaisi (D11–12)</td><td style="padding:8px 12px"><a href="https://www.booking.com/hotel/ge/terasa-kutaisi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Hotel Terrace Kutaisi</a> · Booking 6044704208</td><td style="padding:8px 12px">12→14.08</td><td style="padding:8px 12px">843,04 GEL / 2 pokoje</td><td style="padding:8px 12px;color:#5a8c40;font-weight:700">✅ Potwierdzony</td></tr>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">6</td><td style="padding:8px 12px">Batumi (D13–15)</td><td style="padding:8px 12px">Heart of Boulvard · Booking 6620036507 · apart. 2 sypialnie</td><td style="padding:8px 12px">14→17.08</td><td style="padding:8px 12px">1188 GEL / całość (gotówka)</td><td style="padding:8px 12px;color:#5a8c40;font-weight:700">✅ Potwierdzony</td></tr>
+        <tr style="border-top:1px solid #ece3cf"><td style="padding:8px 12px">7</td><td style="padding:8px 12px">Borjomi (D16)</td><td style="padding:8px 12px">Borjomi Likani / Crowne Plaza</td><td style="padding:8px 12px">17→18.08</td><td style="padding:8px 12px">~80–120 €</td><td style="padding:8px 12px;color:#b5852a;font-weight:700">⏳ Do rezerwacji</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div style="margin-top:18px;background:#f6f1e7;border:1px solid #e0d6c2;border-radius:12px;padding:16px 20px">
+      <div style="font-size:12px;font-weight:700;color:#7a6a4a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🎟️ Atrakcje i transport lokalny · ⏳ do rezerwacji na miejscu</div>
+      <div style="font-size:13px;line-height:1.7;color:#2c2c2c">Rafting Aragwi — Pasanauri (⚖️ <strong>opcjonalny</strong>, D7 wariant B, ~40 GEL/os., tel. +995 599 552 451 dzień wcześniej) · Lokalny 4×4 do Doliny Truso (D6, ~250–300 GEL/rodzina) · Lokalny 4×4 do Ushguli z Mestii (D10, rezerwować D8 wieczorem) · Rafting Aczaristskali — Adżaria (D15, II–III klasa) · Degustacje win: Mukhrani (D4) i Baia's (D7) — w cenie wizyty/pakietu.</div>
+    </div>
+
+    <div style="margin-top:16px;font-size:13px;color:#5a8c40;font-weight:600">✅ Zarezerwowane: przeloty · auto · 6 noclegów (Tbilisi, Kazbegi, Baia's, Mestia, Kutaisi, Batumi). &nbsp;⏳ Do domknięcia: <strong>Borjomi</strong> + atrakcje lokalne.</div>
+  </div>
+</section>
+
+<!-- ═══════════════ FLIGHTS ═══════════════ -->
+<section id="loty" class="flights-section">
+  <div class="wrap">
+    <div class="eyebrow">✈ Wasze loty</div>
+    <h2 class="section-title">LOT Polish Airlines · YPIYJR</h2>
+    <p class="section-intro">Lot z Katowic z przesiadką w Warszawie do Tbilisi (TBS). Powrót tą samą trasą wieczorem 18.08. Wszystkie 4 bilety potwierdzone, status OK.</p>
+    <div class="flights-meta">
+      <div class="flights-meta-item">📋 Kod rezerwacji: <strong>YPIYJR</strong></div>
+      <div class="flights-meta-item">🎫 Klasa: <strong>Standard Economy (S)</strong></div>
+      <div class="flights-meta-item">🧳 Bagaż: <strong>1× rejestrowany 23 kg + 1× kabinowy / os.</strong></div>
+      <div class="flights-meta-item">💰 Łącznie 4 bilety: <strong>6 657 PLN</strong></div>
+    </div>
+
+    <div class="flights-grid">
+      <div class="flight-leg outbound">
+        <div class="flight-direction">🛫 Wylot · <span class="flight-date">sob. 1.08.2026</span></div>
+        <div class="flight-route">
+          <div><div class="flight-airport">Katowice</div><div class="flight-airport-code">KTW · Terminal B</div><div class="flight-airport-time">18:20</div></div>
+          <div class="flight-line"></div>
+          <div style="text-align:right"><div class="flight-airport">Warszawa</div><div class="flight-airport-code">WAW · Chopin</div><div class="flight-airport-time">19:10</div></div>
+        </div>
+        <div class="flight-info"><div><strong>LO3886</strong></div><div>50 min</div><div>Embraer / 737</div><div style="color:#4ECDC4">✓ Potwierdzony</div></div>
+      </div>
+
+      <div class="flight-leg outbound">
+        <div class="flight-direction">🛫 Lot do Tbilisi · <span class="flight-date">sob/ndz. 1–2.08.2026</span></div>
+        <div class="flight-route">
+          <div><div class="flight-airport">Warszawa</div><div class="flight-airport-code">WAW · Chopin</div><div class="flight-airport-time">22:45</div></div>
+          <div class="flight-line"></div>
+          <div style="text-align:right"><div class="flight-airport">Tbilisi</div><div class="flight-airport-code">TBS · Intl. (+1 dzień)</div><div class="flight-airport-time">04:25</div></div>
+        </div>
+        <div class="flight-info"><div><strong>LO725</strong></div><div>3 h 40 min</div><div>Boeing 737 MAX</div><div style="color:#4ECDC4">✓ Potwierdzony</div></div>
+      </div>
+
+      <div class="flight-leg return">
+        <div class="flight-direction">🛬 Powrót · <span class="flight-date">wt. 18.08.2026</span></div>
+        <div class="flight-route">
+          <div><div class="flight-airport">Tbilisi</div><div class="flight-airport-code">TBS · Intl.</div><div class="flight-airport-time">18:00</div></div>
+          <div class="flight-line"></div>
+          <div style="text-align:right"><div class="flight-airport">Warszawa</div><div class="flight-airport-code">WAW · Chopin</div><div class="flight-airport-time">19:55</div></div>
+        </div>
+        <div class="flight-info"><div><strong>LO718</strong></div><div>3 h 55 min</div><div>Boeing 737 MAX</div><div style="color:#E8B448">✓ Potwierdzony</div></div>
+      </div>
+
+      <div class="flight-leg return">
+        <div class="flight-direction">🛬 Powrót do Katowic · <span class="flight-date">wt. 18.08.2026</span></div>
+        <div class="flight-route">
+          <div><div class="flight-airport">Warszawa</div><div class="flight-airport-code">WAW · Chopin</div><div class="flight-airport-time">22:45</div></div>
+          <div class="flight-line"></div>
+          <div style="text-align:right"><div class="flight-airport">Katowice</div><div class="flight-airport-code">KTW · Terminal C</div><div class="flight-airport-time">23:35</div></div>
+        </div>
+        <div class="flight-info"><div><strong>LO3879</strong></div><div>50 min</div><div>Embraer / 737</div><div style="color:#E8B448">✓ Potwierdzony</div></div>
+      </div>
+    </div>
+
+    <div class="flights-passengers">
+      <div class="flights-pax-title">👨‍👩‍👧‍👦 Pasażerowie i przydzielone miejsca</div>
+      <table class="pax-table">
+        <thead><tr><th>Pasażer</th><th>Typ</th><th>KTW–WAW</th><th>WAW–TBS</th><th>TBS–WAW</th><th>WAW–KTW</th><th>Bilet</th></tr></thead>
+        <tbody>
+          <tr><td class="pax-name">Markow Marek</td><td>Dorosły</td><td><span class="pax-seat">17A</span></td><td><span class="pax-seat">11A</span></td><td><span class="pax-seat">11A</span></td><td><span class="pax-seat">16A</span></td><td>1 728 PLN</td></tr>
+          <tr><td class="pax-name">Markow Magdalena</td><td>Dorosły</td><td><span class="pax-seat">17B</span></td><td><span class="pax-seat">11B</span></td><td><span class="pax-seat">11B</span></td><td><span class="pax-seat">16B</span></td><td>1 728 PLN</td></tr>
+          <tr><td class="pax-name">Markow Jan</td><td>Dorosły</td><td><span class="pax-seat">17C</span></td><td><span class="pax-seat">11C</span></td><td><span class="pax-seat">11C</span></td><td><span class="pax-seat">16C</span></td><td>1 728 PLN</td></tr>
+          <tr><td class="pax-name">Markow Zofia</td><td>Dziecko</td><td><span class="pax-seat">17D</span></td><td><span class="pax-seat">11D</span></td><td><span class="pax-seat">11D</span></td><td><span class="pax-seat">16D</span></td><td>1 473 PLN</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flights-tips">
+      <div class="flights-tip"><strong>📲 Odprawa online</strong>Otwiera się 24 h przed wylotem na lot.com lub w aplikacji. Skraca czas na lotnisku o ~30 min.</div>
+      <div class="flights-tip"><strong>🕐 Przesiadka WAW</strong>3,5 h w Warszawie 1.08 — komfortowo. Kolacja w terminalu, można też wyjść z pirsu i wrócić przez kontrolę.</div>
+      <div class="flights-tip"><strong>🛂 Czas w Tbilisi</strong>UTC+4 (Polska +2). Lądowanie 04:25 lokalnego czasu = 02:25 polskiego. Transfer do apartamentu jest zamówiony i bezpłatny (Booking.com Rides 420655407), jedzie ~25 min.</div>
+      <div class="flights-tip"><strong>🚗 Auto od D3</strong>Toyota Corolla (RentMotors, rezerwacja D013804085) odbierana 4.08 (D3) o 10:00 na TBS Airport. D1-D2 = bez auta. D3 popołudnie: auto stoi pod apartamentem.</div>
+      <div class="flights-tip"><strong>📞 LOT Contact</strong>+48 22 577 77 55 — w razie zmiany lotu, zgubionego bagażu lub niedotrzymanego rozkładu.</div>
+      <div class="flights-tip"><strong>💸 Taryfa</strong>Standard S — bilety <strong>NONREF / CHNG RESTRICTED</strong> (zmiana terminu = dopłata, brak zwrotu w razie rezygnacji).</div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="trasa" class="overview">
+  <div class="wrap">
+    <div class="eyebrow">Przegląd trasy</div>
+    <h2 class="section-title">17 dni przez Gruzję</h2>
+    <p class="section-intro">Od średniowiecznych wież Svan w sercu Wielkiego Kaukazu (UNESCO Ushguli, 2100 m) i ośnieżonych szczytów Kazbeku przez winnice Kartli i Imeretii po podziemne jaskinie i plaże Morza Czarnego — i spokojny powrót przez uzdrowiskowe Borjomi. Wylot 1.08, powrót 18.08 wieczorem.</p>
+    <div class="ov-grid">
+      <div class="ov-card c1"><div class="ov-days">Dni 1–3</div><div class="ov-icon">🏙️</div><div class="ov-name">Tbilisi</div><div class="ov-desc">Stare Miasto, Narikala, kąpieliska siarkowe, Mtatsminda, Muzeum Narodowe</div></div>
+      <div class="ov-card c2"><div class="ov-days">Dni 4–6</div><div class="ov-icon">🏔️</div><div class="ov-name">Kazbegi · Gergeti · Truso</div><div class="ov-desc">UNESCO Mtskheta, Ananuri, chinkali w Pasanauri, Pomnik Przyjaźni, Gergeti (sedan po asfalcie), wąwóz Dariali / Gveleti / Sno, Dolina Truso (lokalny 4×4)</div></div>
+      <div class="ov-card c3"><div class="ov-days">Dni 7–8 <span class="driver-badge">🍷 Nocleg w winnicy</span></div><div class="ov-icon">🍷</div><div class="ov-name">Baia's Wine (Baghdati)</div><div class="ov-desc">D7: jazda z Kazbegi prosto do Baii — wieczorna kolacja + degustacja + nocleg. D8: poranny tour po winnicy → Mestia</div></div>
+      <div class="ov-card c3"><div class="ov-days">Dni 8–10</div><div class="ov-icon">🗼</div><div class="ov-name">Svaneti — Mestia + Ushguli</div><div class="ov-desc">Średniowieczne wieże Svan (UNESCO), lodowiec Chalaadi, Ushguli — najwyżej zamieszkana wioska Europy (2100 m)</div></div>
+      <div class="ov-card c5"><div class="ov-days">Dni 11–12</div><div class="ov-icon">🕳️</div><div class="ov-name">Kutaisi &amp; Kaniony</div><div class="ov-desc">Martwili (rejs po drodze), Gelati (UNESCO), Sataplia (dinozaury!), Bagrati. Prometeusz w D13 po drodze do morza.</div></div>
+      <div class="ov-card c6"><div class="ov-days">Dni 13–15 <span class="driver-badge" style="background:linear-gradient(135deg,#0A7B8C 0%,#26C6DA 100%)">🌊 3 noce morze</span></div><div class="ov-icon">🚣</div><div class="ov-name">Adżaria — Morze + Botaniczny + Rafting</div><div class="ov-desc">D13 Prometeusz → Batumi (Heart of Boulvard). D14 Ogród Botaniczny + plaża + bulwar Batumi. D15 rafting Aczaristskali (II-III)</div></div>
+      <div class="ov-card c7"><div class="ov-days">Dni 16–17</div><div class="ov-icon">🌲</div><div class="ov-name">Powrót przez Borjomi</div><div class="ov-desc">Twierdza Gonio rano, park i woda mineralna w Borjomi, spokojna jazda na lotnisko</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TOP 10 HIGHLIGHTS ═══════════════ -->
+<section id="top10" class="top10-section">
+  <div class="wrap">
+    <div class="eyebrow">🏆 Highlights</div>
+    <h2 class="section-title">TOP 10 — Absolutne Must-See</h2>
+    <p class="section-intro">Subiektywny ranking 10 miejsc, które wybijają się ponad resztę programu — pod kątem unikalności, „wow factor" i preferencji rodziny: woda, intensywność, egzotyka.</p>
+    <div class="top10-grid">
+
+      <div class="top10-card">
+        <div class="top10-rank">1</div>
+        <div class="top10-body"><div class="top10-day">Dzień 10</div><div class="top10-name">Ushguli — najwyżej zamieszkana wioska Europy (2100 m, UNESCO)</div><div class="top10-desc">Ponad 200 średniowiecznych wież Svan stojących w panoramie Shkhary (5193 m, najwyższy szczyt Gruzji). Najpiękniejszy widok górski w Gruzji. Dojazd 47 km szutrową drogą z lokalnym kierowcą-Svanem z 4×4.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">2</div>
+        <div class="top10-body"><div class="top10-day">Dni 9–10</div><div class="top10-name">Mestia — wieże Svan i lodowiec Chalaadi</div><div class="top10-desc">Stolica Svaneti, średniowieczne wieże mieszkalno-obronne rozsiane po wiosce, muzeum etnograficzne. Lodowiec Chalaadi — łatwy hiking 4-5 h do czoła lodowca z widokiem na Ushbę (4710 m, „Matterhorn Kaukazu").</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">3</div>
+        <div class="top10-body"><div class="top10-day">Dzień 5</div><div class="top10-name">Gergeti Trinity z widokiem na Kazbek (5047 m)</div><div class="top10-desc">Klasyczna ikona Gruzji — średniowieczna kapliczka na 2170 m z lodowcem Kazbeku w tle. <strong>Wczesnym rankiem</strong> — Kazbek najczęściej odsłonięty, zanim po południu narosną chmury, a wschodnia ściana szczytu oświetlona od frontu.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">4</div>
+        <div class="top10-body"><div class="top10-day">Dzień 13</div><div class="top10-name">Jaskinia Prometeusza + rejs łódką pod ziemią</div><div class="top10-desc">Jedna z największych jaskiń Europy. Sale wielkości katedr, podziemna rzeka — dla dzieci absolutnie niezapomniane.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">5</div>
+        <div class="top10-body"><div class="top10-day">Dzień 11</div><div class="top10-name">Kanion Martwili — rejs przez turkusowy wąwóz</div><div class="top10-desc">Krystaliczna woda, wodospady wewnątrz kanionu, pionowe ściany. Najbardziej fotogeniczne miejsce zachodniej Gruzji.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">6</div>
+        <div class="top10-body"><div class="top10-day">Dzień 15</div><div class="top10-name">Rafting Aczaristskali (klasa II–III)</div><div class="top10-desc">Prawdziwy górski spływ w Adżarii — żywsza i bardziej wymagająca rzeka niż Aragwi. Trafia w samo serce Waszych preferencji.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">7</div>
+        <div class="top10-body"><div class="top10-day">Dzień 4</div><div class="top10-name">Pomnik Przyjaźni Rosyjsko-Gruzińskiej o zachodzie</div><div class="top10-desc">Gigantyczna kolorowa mozaika z 1983 r. na tarasie zawieszonym nad przepaścią, z panoramą Doliny Białej Aragwi. W sierpniu zachód ok. 19:30 — ten jeden kadr, który wszyscy pamiętają z Gruzji.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">8</div>
+        <div class="top10-body"><div class="top10-day">Dzień 8</div><div class="top10-name">Baia's Wine w Baghdati — qvevri Imeretii</div><div class="top10-desc">Rodzinna winiarnia prowadzona przez Baię Abuladze (czołowa kobieta-winiarka Gruzji), tradycja qvevri w wersji zachodniej (Tsolikouri/Tsitska), świetne domowe jedzenie. Postój po drodze z Kutaisi do Mestii.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">9</div>
+        <div class="top10-body"><div class="top10-day">Dzień 12</div><div class="top10-name">Sataplia — ślady dinozaurów</div><div class="top10-desc">Tropy dinozaurów sprzed 120 mln lat zachowane w skale + jaskinia + szklany taras widokowy. Hit dziecięcy pierwszej klasy.</div></div>
+      </div>
+
+      <div class="top10-card">
+        <div class="top10-rank">10</div>
+        <div class="top10-body"><div class="top10-day">Dzień 2</div><div class="top10-name">Stare Tbilisi — Narikala + Abanotubani</div><div class="top10-desc">Twierdza z kolejką linową + siarkowe łaźnie z XVII w. w prywatnej kabinie. Esencja Tbilisi, ikoniczne doświadczenie miejskie.</div></div>
+      </div>
+
+    </div>
+
+    <div class="top10-runner"><strong>Tuż za podium</strong> (top 11–14): Dolina Truso (D6) · Mtskheta-Dżwari UNESCO (D4) · twierdza Ananuri (D4) · Gelati Monastery UNESCO (D12).</div>
+  </div>
+</section>
+
+<!-- ═══════════════ MAPA TRASY ═══════════════ -->
+<section id="mapa" class="map-section">
+  <div class="wrap">
+    <div class="eyebrow">Mapa</div>
+    <h2 class="section-title">Trasa na mapie</h2>
+    <p class="section-intro">Trasa składa się z dwóch pętli — najpierw na północ do Kazbegi po Drogi Wojennej (D4-6), potem na zachód przez Kutaisi do Svaneti (D8-10), z powrotem przez Imeretię i Adżarię. Łącznie ok. <strong>1 950 km</strong>.</p>
+    <div class="map-wrapper">
+      <div class="map-hint">🖱️ Kliknij mapę aby aktywować zoom · 🏆 Złote pinezki = TOP 10 highlights</div>
+      <div id="georgia-map"></div>
+    </div>
+    <div class="map-legend">
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#E07B39">1–3</div><div class="map-leg-text"><div class="map-leg-name">Tbilisi</div><div class="map-leg-desc">Stare Miasto, Narikala, kąpieliska siarkowe, Mtatsminda <em style="color:#B8860B">· TOP 10 #10</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#4A90D9">4</div><div class="map-leg-text"><div class="map-leg-name">Mtskheta · Pasanauri · Gudauri</div><div class="map-leg-desc">UNESCO Mtskheta + Dżwari, Ananuri, obiad na chinkali w Pasanauri, Pomnik Przyjaźni o zachodzie <em style="color:#B8860B">· TOP 10 #7</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#4A90D9">5–6</div><div class="map-leg-text"><div class="map-leg-name">Stepancminda · Kazbegi</div><div class="map-leg-desc">Gergeti Trinity (sedan po asfalcie), wąwóz Dariali i wodospady Gveleti, Dolina Truso (lokalny 4×4) <em style="color:#B8860B">· TOP 10 #3</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#7A1E3E">7–8</div><div class="map-leg-text"><div class="map-leg-name">Baia's Wine — Baghdati (NOCLEG)</div><div class="map-leg-desc">Rodzinna winnica qvevri w Imeretii — wieczorna kolacja + degustacja + nocleg + poranny tour <em style="color:#B8860B">· TOP 10 #8</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#7A1E3E">8–10</div><div class="map-leg-text"><div class="map-leg-name">Mestia · Svaneti</div><div class="map-leg-desc">Muzeum Etnograficzne, lodowiec Chalaadi (hiking), kolejka Hatsvali <em style="color:#B8860B">· TOP 10 #2</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#7A1E3E">10</div><div class="map-leg-text"><div class="map-leg-name">Ushguli (UNESCO)</div><div class="map-leg-desc">Najwyżej zamieszkana wioska Europy (2100 m), panorama Shkhary 5193 m <em style="color:#B8860B">· TOP 10 #1</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#4ECDC4">11</div><div class="map-leg-text"><div class="map-leg-name">Kanion Martwili</div><div class="map-leg-desc">Rejs łódkami przez turkusowy wąwóz, po drodze z Mestii do Kutaisi <em style="color:#B8860B">· TOP 10 #5</em></div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#4ECDC4">11–13</div><div class="map-leg-text"><div class="map-leg-name">Kutaisi</div><div class="map-leg-desc">Gelati (UNESCO), Sataplia (dinozaury), Bagrati, Prometeusz <em style="color:#B8860B">· TOP 10 #4, #9</em></div></div></div>
+      <div class="map-leg"><div class="map-pin-mini" style="background:#26C6DA">14</div><div class="map-leg-text"><div class="map-leg-name">Batumi (Heart of Boulvard)</div><div class="map-leg-desc">Bulwar Batumi, plaża, twierdza rzymska Gonio, wypad do Kvariati</div></div></div>
+      <div class="map-leg is-top10"><div class="map-pin-mini" style="background:#0A7B8C">15</div><div class="map-leg-text"><div class="map-leg-name">Rafting Aczaristskali</div><div class="map-leg-desc">Górski spływ klasy II–III w dolinie Adżarii (Keda/Khulo) <em style="color:#B8860B">· TOP 10 #6</em></div></div></div>
+      <div class="map-leg"><div class="map-pin-mini" style="background:#7CB342">16–17</div><div class="map-leg-text"><div class="map-leg-name">Borjomi → Tbilisi</div><div class="map-leg-desc">Park, woda mineralna, spokojny powrót na wylot 18:00</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TRANSPORT TIMELINE ═══════════════ -->
+<section id="transport" class="transport-section">
+  <div class="wrap">
+    <div class="eyebrow">🚗 Transport</div>
+    <h2 class="section-title">Auto — Kiedy, Gdzie, Co</h2>
+    <p class="section-intro">✅ <strong>Rezerwacja potwierdzona:</strong> Toyota Corolla z RentMotors via Discover Cars (D013804085) na 14 dni (4.08–18.08) + lokalne 4×4 z kierowcą na 2 odcinki off-road (Truso D6, Ushguli D10). Gergeti D5 dojeżdżamy sedanem po asfalcie. W Tbilisi (D1-D2) auta nie potrzebujecie — Bolt i spacer wystarczą. D3 (4.08) odbieracie auto rano na TBS, ale na sightseeing po Tbilisi auto zostaje na parkingu.</p>
+
+    <div class="transport-grid">
+      <div class="transport-row t-none">
+        <div class="t-day">D1<small>nd 2.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚇</span>Bolt / pieszo</div>
+        <div class="t-desc">Lądowanie 4:25, <strong>zamówiony bezpłatny transfer TBS → Best Point</strong> (Booking.com Rides 420655407, People Carrier, Let's Go). W Tbilisi pieszo + Bolt.</div>
+      </div>
+      <div class="transport-row t-none">
+        <div class="t-day">D2<small>pn 3.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚇</span>Bolt / pieszo</div>
+        <div class="t-desc">Tbilisi pieszo, kolejka linowa do Narikali, Bolt do Abanotubani.</div>
+      </div>
+      <div class="transport-row t-pickup">
+        <div class="t-day">🟢 D3<small>wt 4.08 · 10:00</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>ODBIÓR TOYOTA COROLLA</div>
+        <div class="t-desc"><strong>RentMotors counter w Arrival Hall TBS Airport</strong>. <strong>Marek jedzie sam</strong> (Bolt z apartamentu ~9:15, ~40 GEL). ⚠️ Magdalena jako drugi kierowca musi być zarejestrowana przy odbiorze — bez jej obecności zgłosić to przy podpisie umowy. Inspekcja, zdjęcia, podpis umowy, blokada kaucji 450 USD na karcie Marka, opłata 525 USD. <strong>DEADLINE 10:58 — bez tego automatyczna anulacja!</strong> IDP wymagane.</div>
+      </div>
+      <div class="transport-row t-none">
+        <div class="t-day">D3<small>wt 4.08 · popoł.</small></div>
+        <div class="t-mode"><span class="t-emoji">🅿️</span>Auto stoi pod apartamentem</div>
+        <div class="t-desc">Tbilisi: Muzeum Narodowe + Kronika Gruzji (autem, obwodnicą wzdłuż Zalewu Tbiliskiego) + Mtatsminda. Reszta Boltem/pieszo — w centrum nie ma sensu jeździć autem.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D4<small>śr 5.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan</div>
+        <div class="t-desc">Tbilisi → Mtskheta → Ananuri → <strong>Pasanauri (obiad na chinkali)</strong> → Gudauri (Pomnik Przyjaźni) → Stepancminda. ~165 km, ~3,5 h jazdy. Nikt nie pije — Marek prowadzi całą trasę.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D5<small>czw 6.08 · 10:00–13:00</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan</div>
+        <div class="t-desc"><strong>Gergeti Trinity</strong> — sedanem po asfalcie pod sam kościół (droga wyasfaltowana w 2018, otwarta dla ruchu prywatnego). Wieczorem D4 zapytajcie gospodarza o stan drogi. Backup: Delica z wioski ~160 GEL/rodzina.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D5<small>czw 6.08 · popołudnie</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (krótkie przejazdy)</div>
+        <div class="t-desc">Wokół bazy, ~10–15 km w jedną stronę: <strong>wąwóz Dariali + monastyr</strong> / <strong>wodospady Gveleti</strong> / <strong>dolina Sno</strong>. Bez serpentyn Przełęczy Krzyżowej.</div>
+      </div>
+      <div class="transport-row t-4x4">
+        <div class="t-day">🟡 D6<small>pt 7.08 · 9:00–15:00</small></div>
+        <div class="t-mode"><span class="t-emoji">🚙</span>Lokalny 4×4 + przewodnik (~5-6 h)</div>
+        <div class="t-desc"><strong>Dolina Truso</strong> — lokalny kierowca z 4×4 z Kazbegi, ~$90-110/rodzina pełen dzień (regulacje narodowego parku + pogranicze z Osetią Płd.). Sedan zostaje pod guesthousem.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">⚖️ D7<small>sob 8.08 · dzień z wyborem</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (~7,5 h dnia)</div>
+        <div class="t-desc"><strong>🅰️ Uplistsikhe:</strong> Stepancminda → objazd Tbilisi → Gori → Uplistsikhe → E60 → Baghdati · ~330 km, ~5–5,5 h jazdy.<br><strong>🅱️ Rafting:</strong> Stepancminda → <strong>Pasanauri (spływ 10:00–12:00)</strong> → objazd Tbilisi → E60 → Baghdati · ~290 km, ~4,5–5 h jazdy — Pasanauri leży na trasie, zero nadłożonych kilometrów.<br>Meta obu: <strong>Baia's Wine (nocleg + degustacja wieczorem)</strong>. Po lunchu prowadzi Magdalena.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D8<small>nd 9.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (~5h)</div>
+        <div class="t-desc">Baia's poranny tour → Zugdidi → Mestia. Marek prowadzi normalnie (po nocy wytrzeźwiał). Droga asfaltowa.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D9<small>pn 10.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (lokalnie)</div>
+        <div class="t-desc">Svaneti Mestia: muzeum, kolejka Hatsvali, hiking lodowiec Chalaadi (parking na końcu szutru ~2 km, sedan da radę powoli).</div>
+      </div>
+      <div class="transport-row t-4x4">
+        <div class="t-day">🟡 D10<small>wt 11.08 · 8:30–17:30</small></div>
+        <div class="t-mode"><span class="t-emoji">🚙</span>Lokalny 4×4 + kierowca Svan (~9 h)</div>
+        <div class="t-desc"><strong>Ushguli — 47 km szutrową drogą</strong>, Delica/Land Cruiser z Mestii. ~$100-120/rodzina pełen dzień. Sedan zostaje w Mestii. <strong>REZERWUJCIE D8 WIECZOREM</strong> (zaraz po zameldowaniu) przez recepcję guesthouse'u lub Café Laila — w sierpniu jeepy szybko się rezerwują, D9 zostaje jako bufor.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D11<small>śr 12.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (~6 h)</div>
+        <div class="t-desc">Mestia → Khaishi → Zugdidi → Martvili (kanion) → Kutaisi (1. z 2 nocy).</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D12<small>czw 13.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (lokalnie)</div>
+        <div class="t-desc">Kutaisi: Gelati, Motsameta, Sataplia, Bagrati. Krótkie odcinki w okolicy miasta.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D13<small>pt 14.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (~3,5 h)</div>
+        <div class="t-desc">Kutaisi → Prometeusz (rejs łódką) → <strong>Batumi</strong> (Heart of Boulvard, 1. z 3 nocy nad morzem). 200 km łącznie.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D14<small>sob 15.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (lokalnie)</div>
+        <div class="t-desc">Batumi → Ogród Botaniczny Batumi → plaża → bulwar Batumi wieczorem. Krótkie odcinki, ~50 km łącznie.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D15<small>nd 16.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚐</span>Bus operatora (rafting)</div>
+        <div class="t-desc">Rafting Aczaristskali — operator (Adjara Rafting) odbiera busem z hotelu, sedan zostaje. Wieczorem powrót.</div>
+      </div>
+      <div class="transport-row t-sedan">
+        <div class="t-day">D16<small>pn 17.08</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>Sedan (~5 h)</div>
+        <div class="t-desc">Batumi → Gonio (twierdza) → Kobuleti → Samtredia → Kutaisi → Khashuri → <strong>Borjomi</strong>. 360 km, długi transit.</div>
+      </div>
+      <div class="transport-row t-return">
+        <div class="t-day">🔴 D17<small>wt 18.08 · do 16:00</small></div>
+        <div class="t-mode"><span class="t-emoji">🚗</span>ZWROT TOYOTY</div>
+        <div class="t-desc">Borjomi (wyjazd 10:30) → tankowanie do pełna pod Tbilisi (13:30, Wissol/SOCAR) → <strong>TBS Airport ~14:30, zwrot do 16:00</strong> (deadline z voucheru). Inspekcja, zdjęcia, pisemne potwierdzenie braku szkód, zwolnienie blokady kaucji 450 USD. Wylot 18:00 = bufor 2 h, ciasno!</div>
+      </div>
+    </div>
+
+    <div class="transport-summary">
+      <div class="transport-summary-card">
+        <div class="ts-label">🚗 Toyota Corolla RentMotors ✅</div>
+        <div class="ts-val"><strong>14 dni</strong> (4.08 10:00 → 18.08 16:00)<br>Compact, automat, klima<br><strong>525 USD fix</strong> (rez. D013804085)</div>
+      </div>
+      <div class="transport-summary-card">
+        <div class="ts-label">🚙 Lokalne 4×4 z kierowcą</div>
+        <div class="ts-val"><strong>2 razy:</strong><br>D6 Truso (~5 h, $100)<br>D10 Ushguli (~9 h, $115)<br><em style="opacity:.7">Gergeti D5 — sedanem (asfalt)</em></div>
+      </div>
+      <div class="transport-summary-card">
+        <div class="ts-label">📏 Trasa łącznie</div>
+        <div class="ts-val"><strong>~1 950 km</strong><br>Głównie asfalt<br>+ kilka km szutru do Chalaadi</div>
+      </div>
+      <div class="transport-summary-card">
+        <div class="ts-label">💰 Koszt sumaryczny</div>
+        <div class="ts-val"><strong>~$795 (~2 880 PLN)</strong><br>auto (525$) + paliwo + 2× lokalne 4×4<br><em style="opacity:.7">+ Full Coverage opcja $80-110</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ DAYS ═══════════════ -->
+<section class="section days-section">
+<div class="wrap">
+  <div class="eyebrow">Itinerary</div>
+  <h2 class="section-title">Plan dzień po dniu</h2>
+
+  <!-- ── DAYS 1–3 TBILISI ── -->
+  <div id="tbilisi" class="day" style="margin-top:48px">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/20110421%20Tbilisi%20Georgia%20Panoramic.jpg?width=1400" alt="Panorama Tbilisi" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dni 1–3 · 2–4.08</div>
+        <h3 class="day-title">Tbilisi — Serce Kaukazu</h3>
+        <div class="day-loc">📍 Stare Miasto · Narikala · Abanotubani · Mtatsminda · Muzeum Narodowe — <a href="Plan_Zwiedzania_Tbilisi.html" style="color:#E07B39;text-decoration:underline">plan szczegółowy →</a></div>
+      </div>
+    </div>
+
+    <div class="attr" style="border-left:4px solid #C85A1A;background:rgba(200,90,26,0.07);grid-template-columns:1fr">
+      <div class="attr-body">
+        <div class="attr-time">📘 Plan szczegółowy</div>
+        <div class="attr-name">Rozpiska godzinowa jest w osobnym dokumencie</div>
+        <div class="attr-desc">Godziny, koszty, bufory, rezerwacje i rzeczy do potwierdzenia dla wszystkich trzech dni w Tbilisi znajdziecie w <strong><a href="Plan_Zwiedzania_Tbilisi.html" style="color:var(--terra);text-decoration:underline">Plan_Zwiedzania_Tbilisi.html</a></strong>. Poniżej tylko listy punktów.</div>
+        <span class="attr-tag">🔗 Plan_Zwiedzania_Tbilisi.html</span>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Tbilisi%2C%20%C5%81a%C5%BAnie%20siarkowe%20w%20Abanotubani%20%2801%29.jpg?width=600" alt="Kąpieliska siarkowe Tbilisi" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Dzień 1 · niedziela 2.08 · ✅ ustalony</div>
+        <div class="attr-name">🛬 Przylot · Prospero&#39;s · Dry Bridge · wąwóz · łaźnie <span class="top10-badge">🏆 TOP 10 · #10</span></div>
+        <div class="attr-desc">
+          <strong>04:25</strong> lądowanie LO725, transfer 420655407, wejście do apartamentu ok. 06:00, sen do 13:00 ·
+          📗 <strong>Prospero&#39;s Books</strong> (Rustaveli 34) — odbiór przewodnika Bradt + lunch w Caliban&#39;s Coffee ·
+          🎪 <strong>Dry Bridge Market</strong> — pchli targ, niedziela to jego najlepszy dzień ·
+          💱 kantor przy Meidanie · 🛍️ <strong>Meidan Bazaar</strong> — churchkhela ·
+          💧 <strong>wąwóz Legvtakhevi + wodospad</strong> ·
+          ♨️ <strong>łaźnie siarkowe Chreli Abano</strong> — ✅ zarezerwowane, nr <strong>737719</strong>, pokój N5 „A. Pushkin”, 18:45, 1 h ·
+          🍽️ pierwsza gruzińska kolacja w Abanotubani · opcjonalnie <strong>Sameba</strong> podświetlona z zewnątrz
+        </div>
+        <span class="attr-tag">✅ Dzień ustalony</span>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Tbilisi%20Cable%20Car%2001.jpg?width=600" alt="Kolejka linowa Tbilisi" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Dzień 2 · poniedziałek 3.08 · ✅ ustalony</div>
+        <div class="attr-name">🚡 Dzień plenerowy — muzea zamknięte <span class="top10-badge">🏆 TOP 10 · #10</span></div>
+        <div class="attr-desc">
+          ⛪ <strong>katedra Sameba 9:45 — całą rodziną</strong>, 340 m od mieszkania, pieszo (przeniesiona z wtorku) ·
+          ⛪ <strong>Metekhi + pomnik Gorgasalego</strong> · 🌉 <strong>Most Pokoju</strong> (przejście, bez postoju — plac budowy po stronie Rike) ·
+          🕰️ <strong>wieża Gabriadze — spektakl „Krąg życia" o 12:00</strong> (punkt sztywny) ·
+          ⛪ <strong>Anchiskhati</strong> · <strong>Sioni</strong> (remont, z zewnątrz) ·
+          🛌 <strong>siesta 15:00–17:00</strong> w szczycie upału ~33 °C ·
+          🚡 <strong>kolejka linowa 17:20 + Narikala + Kartlis Deda</strong>, zachód słońca ~20:25 · zejście schodami Betlemi · meczet Jumah
+        </div>
+        <span class="attr-tag">👨‍👩‍👧‍👦 Rodzinny hit</span>
+      </div>
+    </div>
+
+    <div class="attr" style="border-left:4px solid #4ECDC4;background:rgba(78,205,196,0.06);grid-template-columns:1fr">
+      <div class="attr-body">
+        <div class="attr-time">Dzień 3 · wtorek 4.08 · ✅ ustalony</div>
+        <div class="attr-name">🚗 Odbiór auta · Muzeum Narodowe · Kronika Gruzji · Mtatsminda</div>
+        <div class="attr-desc">
+          🎒 <strong>rano: Magdalena z dziećmi pakuje plecaki</strong> w apartamencie (Sameba przeniesiona na poniedziałek) ·
+          🚗 <strong>10:00 odbiór Toyoty Corolli — RentMotors, hala przylotów TBS</strong> (rezerwacja D013804085, <strong>deadline 10:58</strong>). <strong>Marek jedzie sam</strong>, Boltem o 9:15, kaucja 450 USD, opłata 525 USD, IDP wymagane. Powrót ok. 11:00, auto stoi pod apartamentem ·
+          🏛️ <strong>Muzeum Narodowe</strong> — Skarbiec ze złotem + Muzeum Okupacji Sowieckiej (40 GEL dorosły / 15 GEL uczeń, <strong>nieczynne w poniedziałki</strong>, zabrać legitymacje szkolne) ·
+          🗿 <strong>Kronika Gruzji</strong> popołudniu — własnym autem, obwodnicą wzdłuż Zalewu Tbiliskiego (sam zalew to nie punkt zwiedzania — nie zatrzymywać się) ·
+          🎡 <strong>Mtatsminda</strong> — funikular, Panteon, park rozrywki, zachód słońca z 770 m ·
+          🎒 wieczorem pakowanie do auta — środa 8:30 wyjazd
+        </div>
+        <span class="attr-tag">🚗 Rezerwacja D013804085</span>
+      </div>
+    </div>
+
+    <div class="tip">⚠️ <strong>Dwie rzeczy do załatwienia przed wylotem:</strong> (1) <strong>dopisać numer lotu LO725</strong> do rezerwacji transferu 420655407 — kierowca czeka tylko 45 min od godziny odbioru, ustawionej na moment lądowania; (2) <strong>zadzwonić do Best Point</strong> (+995 597 31 13 44) i ustalić płatność 972 GEL po wymianie w mieście — o 6:00 rano nie ma skąd wziąć gotówki poza lotniskiem.<br><br>✅ <strong>Łaźnia zarezerwowana</strong> — Chreli Abano, nr <strong>737719</strong>, niedz. 2.08 o 18:45, pokój N5 „A. Pushkin”, 200 GEL. Potwierdzenie w folderze <code>zwiedzanie/</code>. Na recepcji zgłosić, że <strong>kisa jest dla dwóch osób, nie czterech</strong> — inaczej peeling (10–15 min/os.) zje całą wykupioną godzinę.</div>
+
+    <div class="tip">🚧 <strong>Remonty w mieście (stan 26.07.2026):</strong> <strong>Rustaveli zamknięta dla aut do końca listopada</strong> (Bolt nie dowiezie pod Prospero&#39;s ani Muzeum Narodowe — wysiadka przy metrze) · <strong>Sioni w rusztowaniach</strong> do końca października · <strong>Rike Concert Hall idzie do wyburzenia</strong> — w Rike Park plac budowy i ogrodzenia.</div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> 1 EUR ≈ 2,9 GEL. Karta Revolut działa w Tbilisi wszędzie. Wieczorem 4.08 spakujcie cały bagaż do auta (już stoi pod apartamentem) — <strong>jutro o 9:30 ruszacie własną Toyotą Corollą</strong> z apartamentu w Tbilisi do Stepancmindy z postojem na obiad w Pasanauri.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Chinkali, chaczapuri adżarski, lobiani, satsivi, wino Rkatsiteli</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <strong><a href="https://www.booking.com/hotel/ge/best-point-tbilisi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Best Point</a></strong> — apartament z 2 sypialniami, 120 m², Zhoneti 15, Awlabari (Booking.com 5782619364). 4 doby 1→5.08, wejście uzgodnione na ok. 06:00 w niedzielę, <strong>972 GEL gotówką</strong>. Klimatyzacja, bezpłatny parking. Tel. +995 597 31 13 44.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Transport</div><div class="day-foot-val">D1-D2: Bolt + pieszo. <strong>D3 rano: odbiór Toyoty na TBS</strong>, potem auto stoi pod apartamentem, sightseeing Boltem/pieszo.</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 4 TBILISI → MTSKHETA → ANANURI → PASANAURI → GUDAURI → STEPANCMINDA ── -->
+  <div id="kazbegi" class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Russia%E2%80%93Georgia%20Friendship%20Monument%2009.23.jpg?width=1400" alt="Pomnik Przyjaźni Rosyjsko-Gruzińskiej" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 4 · 5.08</div>
+        <h3 class="day-title">Tbilisi → Mtskheta → Pasanauri → Gudauri → Stepancminda</h3>
+        <div class="day-loc">📍 Mtskheta (UNESCO) → Ananuri → Pasanauri (obiad) → Pomnik Przyjaźni → Stepancminda</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Mtskheta%20and%20Svetitskhoveli%20Cathedral%203x2.jpg?width=600" alt="Mtskheta UNESCO" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Rano (10:15–12:00)</div>
+        <div class="attr-name">🕌 Mtskheta — Katedra Światicchoweli + Dżwari (UNESCO)</div>
+        <div class="attr-desc">Pierwszy postój po wyjeździe z Tbilisi (9:30). Stolica starożytnej Gruzji — katedra z IV w. + Klasztor Dżwari na wzgórzu z widokiem na zlewisko Kury i Aragwi. Po skreśleniu winnicy jest tu <strong>1 h 45 zamiast 1,5 h</strong> — Dżwari da się zrobić bez biegania.</div>
+        <span class="attr-tag">🏛️ Dziedzictwo UNESCO</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Ananuri%20Monastery.jpg?width=600" alt="Zamek Ananuri" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wczesne popołudnie (12:45–13:30)</div>
+        <div class="attr-name">🏰 Zamek Ananuri nad Zbiornikiem Żynwali</div>
+        <div class="attr-desc">XVII-wieczna twierdza nad turkusowym jeziorem. Spacer po murach, freski w cerkwi Mariam, zdjęcia z punktu widokowego.</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Khinkali,%20Restaurant%20Aragvi.jpg?width=600" alt="Chinkali" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Obiad (14:00–15:15)</div>
+        <div class="attr-name">🥟 Pasanauri — chinkali w ojczyźnie chinkali</div>
+        <div class="attr-desc">Gruzińska turystyka narodowa nazywa Pasanauri wprost <strong>„domem najlepszych chinkali w Gruzji"</strong> — sekretem jest lokalna mieszanka przypraw do farszu, której nikt nie zdradza. Leży dokładnie w połowie drogi na Kazbegi, więc obiad tutaj nie kosztuje ani minuty objazdu. <strong>Rezerwacja: Korbuda, tel. +995 551 47 52 57</strong>, czynne codziennie 10:00–22:30 (zapasowo Garden Restaurant, ul. Rustaveli 20). ⚠️ Chinkali gotuje się 7–8 min od zamówienia i wychodzi partiami — <strong>planujcie 60–75 minut, nie 30</strong>. Budżet ~120–180 GEL za rodzinę.</div>
+        <span class="attr-tag">🥟 Ojczyzna chinkali</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Gudamakari%27s%20Aragvi%20in%20Pasanauri.jpg?width=600" alt="Zbieg Białej i Czarnej Aragwi" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Po obiedzie (15:15–16:20)</div>
+        <div class="attr-name">🌊 Zbieg Aragwi + źródła trawertynowe Nadibani</div>
+        <div class="attr-desc">5 minut spacerem od restauracji schodzą się <strong>Biała i Czarna Aragwi — i ich wody nie mieszają się nawet przy wysokim stanie</strong>, widać wyraźną granicę dwóch kolorów. Potem 10 min za Pasanauri <strong>źródła trawertynowe Nadibani</strong>: pomarańczowo-rdzawe tarasy narosłe z wody mineralnej przy samej drodze, można napić się prosto ze źródła. Dobre rozprostowanie nóg przed serpentynami.</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Russia%E2%80%93Georgia%20Friendship%20Monument%2009.23.jpg?width=600" alt="Pomnik Przyjaźni zachód słońca" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wieczór (17:30–19:30)</div>
+        <div class="attr-name">🌅 Pomnik Przyjaźni Rosyjsko-Gruzińskiej o zachodzie <span class="top10-badge">🏆 TOP 10 · #7</span></div>
+        <div class="attr-desc">8 km od Gudauri — gigantyczna mozaika nad przepaścią z panoramą Doliny Białej Aragwi. <strong>W sierpniu zachód ok. 19:30</strong> — dotarcie 17:30 daje 2 h na zdjęcia w złotym świetle. To ten moment z Instagrama. Potem 45 min jazdy do Stepancmindy na nocleg.</div>
+        <span class="attr-tag">📸 Zachód słońca · must-see</span>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Trasa łącznie ~165 km, ~3,5 h jazdy + 1,5 h Mccheta + 45 min Ananuri + 1,5 h obiad + 2 h Pomnik = ok. 10 h dnia — ale <strong>bez ani jednego kilometra objazdu</strong>. <strong>Nikt tego dnia nie pije, więc Marek prowadzi całą trasę</strong> (do chinkali tradycyjnie pije się wódkę lub piwo — odpuśćcie, przed Wami Przełęcz Krzyżowa). Zadzwońcie do Korbudy rano ok. 9:00: „four people, around 14:00" — 5.08 to środa w szczycie sezonu, a Pasanauri obsługuje wszystkie autokary na Kazbegi. Aviomarin dla Zofii na trasę Pasanauri → Stepancminda (mocne serpentyny).</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Obiad na chinkali w Pasanauri (Korbuda). Kolacja w Stepancmindzie lekka — po Pasanauri nikt nie będzie głodny</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <strong><a href="https://www.booking.com/hotel/ge/cozy-home-kazbegi-stepantsminda1.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Cozy Home Kazbegi</a></strong> — dom z 3 sypialniami, Targmani Street (Booking.com 6814728641). 3 noce 5→8.08, zameldowanie 15:00–23:30, <strong>1006,02 GEL gotówką</strong>. Tel. +995 558 173 134.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">⚠️ Ważne</div><div class="day-foot-val">Zadzwońcie po przyjeździe — klucze przekazuje obsługa na miejscu. Tylko gotówka. Bezpłatne odwołanie do 3.08.</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 5 KAZBEGI: GERGETI + DARIALI ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kazbegi%20-%20Gergeti%20Trinity%20Church%20%289460885382%29.jpg?width=1400" alt="Gergeti Trinity Kazbek" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 5 · 6.08</div>
+        <h3 class="day-title">Kazbegi: Gergeti Trinity + wąwóz Dariali</h3>
+        <div class="day-loc">📍 Stepancminda → Gergeti → Dariali / Gveleti / dolina Sno → Stepancminda</div>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Kazbegi%20-%20Gergeti%20Trinity%20Church%20%289460885382%29.jpg?width=600" alt="Gergeti Trinity z Kazbegiem" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wczesny ranek (8:00–10:30)</div>
+        <div class="attr-name">⛪ Kościół Gergeti Trinity (2170 m) <span class="top10-badge">🏆 TOP 10 · #3</span></div>
+        <div class="attr-desc"><strong>Start wcześnie rano</strong> — to najlepszy moment: Kazbek (5047 m) zwykle odsłonięty, zanim po południu narosną chmury, a wschodnia ściana zwrócona do Was oświetlona od frontu (poranny alpenglow). Z dziećmi <strong>nie wchodźcie pieszo</strong> (2 h pod górę = dramat). <strong>Sedanem dojedziecie pod sam kościół</strong> — droga wyasfaltowana w 2018 r., otwarta dla ruchu prywatnego, parkingi pod kościołem. Ostatni odcinek stromy ale Corolla/Elantra dadzą radę. ⚠️ Wieczorem D4 zapytajcie gospodarza guesthouse'u o stan asfaltu (po powodziach bywa uszkodzony). Backup: Delica z wioski ~160 GEL/rodzina.<br><br>📸 <strong>Najlepszy punkt na zdjęcie:</strong> nie z parkingu (za blisko), tylko z <strong>trawiastego wzniesienia powyżej/na północ od kościoła</strong> — 5–10 min pieszo ścieżką w stronę lodowca Gergeti. Z lekko wyższego punktu kapliczka i Kazbek ustawiają się jeden nad drugim. <strong>Teleobiektyw / zoom ~70–135 mm</strong> „ściska" kościół ze szczytem (klasyczna pocztówka); z parkingu wychodzi szeroki kadr z doliną.</div>
+        <span class="attr-tag">🚗 Sedan po asfalcie</span>
+      </div>
+    </div>
+
+    <div class="tip" style="background:#FFF8E7;border-left-color:#B8860B">⚖️ <strong>Zmiana 28.07.2026 — rafting zniknął z tego dnia.</strong> Zjazd do Pasanauri i z powrotem to było ~2,5 h czystej jazdy serpentynami na 2 h spływu, plus druga tego dnia dawka Przełęczy Krzyżowej dla Zofii. <strong>Rafting jest teraz opcją w Dniu 7</strong>, gdzie Pasanauri leży dokładnie na trasie i nie kosztuje ani jednego dodatkowego kilometra. D5 z 13-godzinnego maratonu robi się normalny dzień w górach — poniżej menu popołudniowe, wszystko w promieniu 15 km od bazy.</div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Dariali%20gorge%2C%20Georgia.jpg?width=600" alt="Wąwóz Dariali" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Popołudnie · opcja 🅰️ (2–3 h)</div>
+        <div class="attr-name">🏔️ Wąwóz Dariali + monastyr</div>
+        <div class="attr-desc">~12 km na północ. Najwęższe i najbardziej dramatyczne gardło Kaukazu, tuż przy granicy rosyjskiej — pionowe ściany po obu stronach Tereku, a na dnie <strong>kompleks monasterski Dariali</strong> (2010 r., nowy, ale położony tak, że robi wrażenie). Po drodze mija się posterunek graniczny — nie trzeba nic okazywać, jedziecie tylko do monastyru.</div>
+        <span class="attr-tag">🚗 Sedan · bez rezerwacji</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Aragvi%20confluence%20Gruzia%202019%203.jpg?width=600" alt="Wodospady Gveleti" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Popołudnie · opcja 🅱️ (1,5–2 h)</div>
+        <div class="attr-name">💦 Wodospady Gveleti</div>
+        <div class="attr-desc">~7 km na północ od Stepancmindy, boczny wąwóz odbijający z Dariali. Od głównej drogi <strong>4,2 km spaceru w obie strony, ok. 1 h łącznie na oba wodospady</strong> — trasa oceniana jako „bardzo łatwa". Sedanem można podjechać kawałek szutrową drogą w dolinę i skrócić marsz; jeśli po deszczu wygląda źle, zostawcie auto przy głównej drodze. Do Dużego Gveleti ~10 min od przejścia przez potok. <strong>Najlepiej późnym rankiem/południem</strong> — wtedy słońce wchodzi w wąwóz. Chłodno, mokro i głośno — <strong>dobra opcja, jeśli rodzina tęskni za wodą po odpuszczeniu raftingu</strong>.</div>
+        <span class="attr-tag">🌊 Woda · krótki spacer</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Scenery%20en%20route%20from%20Juta%20to%20Mount%20Chaukhi%20-%20Sno%20Valley%20-%20Greater%20Caucasus%20-%20Georgia%20-%2001%20%2818456170569%29%20%282%29.jpg?width=600" alt="Dolina Sno kamienne głowy" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Popołudnie · opcja 🅲 (2 h)</div>
+        <div class="attr-name">🗿 Dolina Sno + kamienne głowy</div>
+        <div class="attr-desc">~10 km na południe. Wioska Sno z parkiem rzeźb: kilkanaście monumentalnych <strong>kamiennych głów</strong> gruzińskich pisarzy i królów porozrzucanych po łące, plus średniowieczna wieża obronna. Dalej dolina prowadzi ku masywowi Chaukhi. ⚠️ <strong>Juta (dalsze 11 km) odpada</strong> — ostatni odcinek to dziura na dziurze, sedanem nie ma po co próbować.</div>
+        <span class="attr-tag">📸 Nietypowe zdjęcia</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/House%20and%20Countryside%20-%20Kazbegi%20-%20Greater%20Caucasus%20-%20Georgia%20-%2002%20%2817952980374%29.jpg?width=600" alt="Odpoczynek w Stepancmindzie" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Popołudnie · opcja 🅳</div>
+        <div class="attr-name">🛌 Nic nie robić (serio, to dobry wybór)</div>
+        <div class="attr-desc">Stepancminda leży na 1750 m — po Gergeti nogi swoje wiedzą. Taras z widokiem na Kazbek, kawa, targ z morelami i brzoskwiniami, wcześniejsza kolacja. <strong>Jutro czeka pełen dzień w Truso</strong> — jeśli ranek na Gergeti był męczący, to jest realnie najlepsza opcja z całego menu.</div>
+        <span class="attr-tag">☕ Regeneracja przed Truso</span>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Dwa telefony tego wieczoru:</strong> (1) <strong>jeep na Truso</strong> przez gospodarza — w sierpniu kierowcy schodzą szybko; (2) jeśli myślicie o wariancie B w D7 — <strong>operator raftingu +995 599 552 451</strong>, umówcie się na 10:00 w Pasanauri.</div>
+    <div class="tip">🌦️ <strong>Plan B na deszcz:</strong> przy zachmurzeniu Gergeti traci sens rano (Kazbeku nie widać) — wtedy odwróćcie kolejność: rano Dariali/Gveleti (deszcz im nie szkodzi, wodospady są nawet ładniejsze), Gergeti spróbujcie po południu albo przerzućcie na D6 przed Truso.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lunch w Stepancmindzie po zejściu z Gergeti. Kolacja w guesthouasie — górskie powietrze i gwiazdy</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">Cozy Home Kazbegi — to samo miejsce (2. noc)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Dystans</div><div class="day-foot-val">~40–50 km łącznie, same krótkie przejazdy. <strong>Żadnych serpentyn Przełęczy Krzyżowej</strong> — dobra wiadomość dla Zofii</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 6 KAZBEGI: TRUSO ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Truso%20travertines%20admixture.jpg?width=1400" alt="Dolina Truso wulkany błotne" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 6 · 7.08</div><span class="driver-badge">Lokalny 4×4 z przewodnikiem</span>
+        <h3 class="day-title">Kazbegi — Dolina Truso</h3>
+        <div class="day-loc">📍 Stepancminda · Dolina Truso · ruiny Zakagori</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Truso%20travertines%20admixture.jpg?width=600" alt="Truso travertyny" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Cały dzień (9:00–15:00)</div>
+        <div class="attr-name">🏞️ Dolina Truso — Jeep Tour</div>
+        <div class="attr-desc">Surowy, prawie marsjański krajobraz: <strong>wulkany błotne, rdzawe trawertyny, rzeka zabarwiona siarką, ruiny średniowiecznych wież obronnych Zakagori</strong>. Jedna z najrzadziej odwiedzanych dolin Kaukazu. Do Truso wjazd wymaga <strong>lokalnego kierowcy z 4×4</strong> (regulacje parku + pogranicze z Osetią Płd.) — ~250-300 GEL (~$90-110) za rodzinę na cały dzień, 4-5 h całość. Wasz sedan czeka pod guesthousem.</div>
+        <span class="attr-tag">🚙 Jeep Tour z przewodnikiem</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Scenery%20en%20route%20from%20Juta%20to%20Mount%20Chaukhi%20-%20Sno%20Valley%20-%20Greater%20Caucasus%20-%20Georgia%20-%2001%20%2818456170569%29%20%282%29.jpg?width=600" alt="Stepancminda relaks" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wieczór</div>
+        <div class="attr-name">🌄 Relaks w Stepancmindzie</div>
+        <div class="attr-desc">Powrót do guesthouse'u, kolacja przy zachodzie słońca z widokiem na masyw Kazbeku. Lokalny targ owoców (jagody, morele, brzoskwinie z Kacheti). Górskie powietrze, gwiazdy.</div>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Jeep tour do Doliny Truso rezerwujcie <strong>wieczór wcześniej</strong> (D5 wieczorem) bezpośrednio w guesthouasie. W sierpniu jeepy bywają pozajmowane. Weźcie ciepłe bluzy — w Truso na 2200 m wieje.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Chinkali z ziemniakami i serem (górska wersja!), chadi, sok z tarniny</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">Cozy Home Kazbegi — to samo miejsce (3. noc, wymeldowanie 8.08 do 12:00)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🌡️ Pogoda</div><div class="day-foot-val">18–22°C w dzień, 10–12°C wieczorami. Lekka kurtka obowiązkowa!</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 7 STEPANCMINDA → BAIA'S WINE (overnight!) ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Qvevri%20Mesashunawines.jpg?width=1400" alt="Baia's Wine qvevri Baghdati" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 7 · 8.08</div><span class="driver-badge" style="background:linear-gradient(135deg,#7A1E3E 0%,#a02850 100%)">🍷 Nocleg w winnicy</span>
+        <h3 class="day-title">Stepancminda → Baia's Wine (nocleg!) ⚖️</h3>
+        <div class="day-loc">📍 Stepancminda → Droga Wojenna w dół → <strong>[Pasanauri: rafting] ALBO [Gori: Uplistsikhe]</strong> → objazd Tbilisi → E60 → Baghdati</div>
+      </div>
+    </div>
+
+    <div class="tip" style="background:#FFF8E7;border-left-color:#B8860B">⚖️ <strong>DECYZJA DO PODJĘCIA WIECZOREM D6 (7.08), nie wcześniej.</strong> Oba przystanki leżą na trasie i oba kosztują ~2,5–3 h dnia — ale na oba naraz <strong>nie ma czasu</strong>, bo wieczór jest zamknięty kolacją-degustacją u Baii o 19:30. Wybierzcie według pogody i formy rodziny po dwóch dniach w górach: <strong>leje / zimno / wszyscy zmęczeni po Truso → 🅰️ Uplistsikhe</strong>; <strong>słońce i dzieciaki mają energię → 🅱️ rafting</strong>. Uplistsikhe nie wymaga rezerwacji; rafting wymaga jednego telefonu wieczorem D6 (+995 599 552 451). Jeśli nie odbiorą — jedziecie wariantem A i nic nie tracicie.</div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Uplistsikhe%20view.jpg?width=600" alt="Uplistsikhe skalne miasto" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">🅰️ Wariant A · 12:45–14:15</div>
+        <div class="attr-name">🪨 Uplistsikhe — Skalne Miasto <span class="attr-tag" style="margin:0 0 0 6px">kultura · sucho</span></div>
+        <div class="attr-desc"><strong>Starożytne miasto wykute w skale</strong>, zamieszkałe od I tys. p.n.e. — sale, tunele, świątynie, „apteka". Dzieciaki biegają jak po placu zabaw i chowają się w jaskiniach. 15 min od Gori, gdzie wypada lunch (~11:45). Wstęp ~15 GEL/os., <strong>cienia praktycznie brak — czapki i woda obowiązkowo</strong>.<br><br>🚗 <strong>Cały dzień:</strong> wyjazd 8:00 → Droga Wojenna do Mtskhety (~3 h) → E60 → lunch w Gori 11:45 → Uplistsikhe 12:45–14:15 → Baghdati <strong>16:30</strong>. ~330 km, ~5–5,5 h jazdy.</div>
+        <span class="attr-tag">🏛️ Bez rezerwacji</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Aragvi%20confluence%20Gruzia%202019%203.jpg?width=600" alt="Rafting na Aragwi w Pasanauri" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">🅱️ Wariant B · 10:00–12:00</div>
+        <div class="attr-name">🚣 Rafting na Aragwi (Pasanauri) <span class="attr-tag" style="margin:0 0 0 6px">woda · aktywnie</span></div>
+        <div class="attr-desc"><strong>12 km, ok. 2 h na wodzie</strong>, start w Pasanauri, meta we wsi Meneso — czyli kończycie 12 km <strong>bliżej</strong> celu niż start. W sierpniu, przy niskim stanie wody wypuszczanej z zapory Żynwali, to solidna <strong>klasa II</strong>: kilka łatwych bystrz, reszta spokojny nurt między zboczami. Woda lodowata — pianka się przydaje, operator daje. <strong>40 GEL/os. = 160 GEL za rodzinę</strong>, w cenie cały sprzęt i instruktor (Aragvi Rafting Group, +995 599 552 451). Operator czynny 11:00–21:00, więc <strong>10:00 trzeba umówić wcześniej</strong> — bez telefonu pierwszy spływ jest o 11:00 i cały dzień przesuwa się o godzinę.<br><br>🥟 Po spływie <strong>chinkali w Pasanauri</strong> — to rodzinne miasto chinkali, tutaj się je podobno wymyśliło. Po lodowatej wodzie gorący bulion w cieście trafia idealnie.<br><br>🚗 <strong>Cały dzień:</strong> wyjazd 8:00 → Pasanauri 9:15 → spływ 10:00–12:00 → lunch i przebranie 12:15–13:15 → objazd Tbilisi → E60 → Baghdati <strong>17:30</strong>. ~290 km, ~4,5–5 h jazdy — <strong>Pasanauri leży na trasie, zero nadłożonych kilometrów</strong>.<br><br>⚠️ <strong>Wiek:</strong> operator nie podaje sztywnego limitu („popłynie każdy, także nieumiejący pływać"), inne źródła dla Aragwi podają 10+ — Zofia (11 l.) i Jan (13 l.) mieszczą się w obu wersjach, potwierdźcie przy telefonie. 💰 Oferty sprzedawane z Tbilisi kosztują 120–180 GEL/os., bo zawierają transfer w obie strony — Wy przyjeżdżacie swoim autem i płacicie samą stawkę za spływ.</div>
+        <span class="attr-tag">🌊 Telefon wieczorem D6</span>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Qvevri%20Mesashunawines.jpg?width=600" alt="Baia's Wine kolacja degustacja" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wieczór (19:30–22:00)</div>
+        <div class="attr-name">🍷 Wieczorna kolacja + degustacja u Baii <span class="top10-badge">🏆 TOP 10 · #8</span></div>
+        <div class="attr-desc">Przyjazd do <strong>Baia's Wine w Baghdati</strong> ok. 18:00. Zameldowanie w rodzinnym guesthouasie Baii Abuladze. Wieczorna kolacja przy stole z rodziną Baii: <strong>6-8 win z qvevri</strong> (Tsolikouri, Tsitska, Otskhanuri Sapere) + domowa kuchnia (chashushuli, satsivi, badridżani, lobiani, świeży chleb shoti, lokalne sery, sezonowe owoce). Opowieści o tradycji qvevri (8000 lat UNESCO) i filozofii winiarstwa naturalnego Baii (bez siarki). <strong>Marek pije z Janem (sok lub niewielka dawka — 13 lat) i Magdaleną</strong> — wszyscy nocują, więc nikt nie prowadzi. Rano wytrzeźwiali.</div>
+        <span class="attr-tag">🍇 Wino z Imeretii (qvevri)</span>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> W obu wariantach wyjeżdżajcie ze Stepancmindy o 8:00 — jazda jest krótsza, niż się wydaje, a wczesny start daje luźne popołudnie u Baii. Dzień <strong>kończy się wyjątkowym wieczorem w winnicy</strong> — znacznie lepiej niż nudna noc transitowa w hotelu. Po lunchu prowadzi Magdalena (Marek szykuje gardło do degustacji wieczornej).</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lunch: 🅰️ Gori (chinkali, lobiani) albo 🅱️ chinkali w Pasanauri. Kolacja u Baii: chashushuli, satsivi, badridżani z 6-8 winami z qvevri</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <strong>POTWIERDZONY (WhatsApp 9.06.2026)</strong> — Baia's Wine Guesthouse, Baghdati. 1 noc (8→9.08), pakiet z pełnym wyżywieniem, ~180 GEL/os, gotówka. Dopytać o zniżkę dla dzieci.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Trasa</div><div class="day-foot-val">🅰️ ~330 km, ~5–5,5 h jazdy + 1,5 h Uplistsikhe · 🅱️ ~290 km, ~4,5–5 h jazdy + 2 h raftingu — oba ~7–7,5 h dnia</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 8 BAIA'S → MESTIA ── -->
+  <div id="svaneti" class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Svaneti%20Range%20%28view%20from%20Mestia%29.jpg?width=1400" alt="Mestia Svaneti" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 8 · 9.08</div>
+        <h3 class="day-title">Baia's Wine → Svaneti (Mestia)</h3>
+        <div class="day-loc">📍 Baghdati → Samtredia → Zugdidi → Mestia</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Qvevri%20Mesashunawines.jpg?width=600" alt="Poranny tour Baia's Wine" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Rano (10:30–12:00)</div>
+        <div class="attr-name">🍇 Poranny tour po winnicy + qvevri</div>
+        <div class="attr-desc">Spokojne śniadanie u Baii (domowe pieczywo, sulguni, miód z pasieki, kawa). Potem <strong>Baia oprowadza po winnicy</strong> — pokazuje qvevri zakopane w ziemi, opowiada o cyklu winnym, dzielicie się ostatnimi pytaniami. Świetne zdjęcia. Marek już wytrzeźwiał po nocy — odbiera kluczyki. Kupcie 2-3 butelki na pamiątkę i prezent.</div>
+        <span class="attr-tag">☕ Spokojny poranek</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Svaneti%20Range%20%28view%20from%20Mestia%29.jpg?width=600" alt="Droga do Mestii Inguri" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Po południu (12:00–18:00)</div>
+        <div class="attr-name">🛣️ Baghdati → Zugdidi → Mestia (~5 h)</div>
+        <div class="attr-desc">Z Baghdati autostradą przez Samtredię do Zugdidi (2 h), krótki lunch (opcjonalnie Pałac Dadiani). Potem górska droga asfaltem wzdłuż wąwozu Inguri do Mestii (~2,5-3 h). <strong>Asfalt cały czas — sedan daje radę bez problemu</strong>, ale wąsko miejscami, częste mijanki. <strong>Marek prowadzi normalnie</strong> (po przespanej nocy wytrzeźwiał).</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Mestia%20with%20Svan%20towers.jpg?width=600" alt="Wieczór w Mestii" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wieczór (18:00+)</div>
+        <div class="attr-name">🌅 Przybycie do Mestii (1500 m)</div>
+        <div class="attr-desc">Zameldowanie w guesthouasie. Spacer po Mestii — kamienne wieże Svan rozsiane po wiosce. Lokalna kolacja: <strong>kubdari</strong> (pieróg z mięsem siekanym ostrym nożem) + <strong>chvishtari</strong> (placek kukurydziany z serem). Kuchnia Svan różni się od reszty Gruzji.</div>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Rezerwujcie Mestię <strong>4+ miesięcy wcześniej</strong> — w sierpniu pęka w szwach. Po nocy u Baii zarówno Marek, jak i Magdalena są wytrzeźwiali — żadne ograniczenie z prowadzeniem.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Śniadanie u Baii. Lunch w Zugdidi. Kolacja w Mestii — kubdari, chvishtari, kuchnia Svan</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <a href="https://www.airbnb.com/rooms/33189318" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline"><strong>Mestia Eco Hut</strong></a> (Airbnb HMAQY8TA43, gospodarz Nariman). 3 noce 9→12.08, <strong>1234,72 PLN kartą</strong>. ⚠️ Brak czujnika dymu/czadu.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Trasa</div><div class="day-foot-val">~260 km / 5 h jazdy + 1,5 h tour winnicy + 1 h lunchu = 7 h dnia</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 9 SVANETI: MESTIA + CHALAADI ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/On%20the%20trail%20to%20Chalaadi%20Glacier%2C%20Samegrelo-Zemo%20Svaneti%2C%20Georgia.jpg?width=1400" alt="Lodowiec Chalaadi Svaneti" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 9 · 10.08</div>
+        <h3 class="day-title">Svaneti — Mestia + Lodowiec Chalaadi</h3>
+        <div class="day-loc">📍 Mestia · Muzeum Etnograficzne · Lodowiec Chalaadi · kolejka Hatsvali</div>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Mestia%20with%20Svan%20towers.jpg?width=600" alt="Mestia wieże Svan" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Rano (10:00–12:00)</div>
+        <div class="attr-name">🗿 Muzeum Etnograficzne Svaneti + wieża Margiani <span class="top10-badge">🏆 TOP 10 · #2</span></div>
+        <div class="attr-desc">Muzeum im. Mishi Khergiani — kultura, średniowieczne ikony Svan, broń, ubrania, historia regionu (15 GEL/os). Potem wieża <strong>Margiani</strong> — XII-wieczna mieszkalno-obronna wieża Svan, można wejść na szczyt (5 GEL/os, panorama wioski).</div>
+        <span class="attr-tag">🏰 Wieże Svan</span>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/On%20the%20trail%20to%20Chalaadi%20Glacier%2C%20Samegrelo-Zemo%20Svaneti%2C%20Georgia.jpg?width=600" alt="Lodowiec Chalaadi hiking" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Po południu (13:30–18:00)</div>
+        <div class="attr-name">🥾 Hiking pod lodowiec Chalaadi <span class="top10-badge">🏆 TOP 10 · #2</span></div>
+        <div class="attr-desc">Auto-podjazd do parkingu Chalaadi (15 min z Mestii), dalej <strong>~1,5 h pieszo w jedną stronę</strong> + 30 min na lodowcu. Łatwy szlak po lesie i kamienistej morenie. <strong>Można podejść do samego czoła lodowca, dotknąć lodu</strong> — w Polsce nie ma! Widok na Ushbę (4710 m, „Matterhorn Kaukazu"). Trudność łatwa-średnia, Zofia da radę bez problemu. <em>Alternatywa lżejsza:</em> kolejka krzesełkowa Hatsvali (10 min z centrum, wyjazd na 2350 m).</div>
+        <span class="attr-tag">🧊 Prawdziwy lodowiec!</span>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Buty trekkingowe, kurtki (na lodowcu zimno nawet w sierpniu), woda 1,5 l/os. Kolacja: <strong>Café Laila</strong> (lokalna kuchnia + tradycyjne pieśni Svan) lub <strong>Old House Mestia</strong> (autentyczna kuchnia w starym domu). <strong>Lokalny 4×4 do Ushguli zarezerwujcie już D8 wieczorem</strong> (po zameldowaniu) — w sierpniu jeepy szybko się rezerwują, D9 zostaje jako bufor.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Café Laila, Old House Mestia. Kubdari, chvishtari, satsebeli (sos pomidorowy z czosnkiem)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">Mestia Eco Hut — to samo miejsce (2. noc)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🌡️ Pogoda</div><div class="day-foot-val">20–26°C w dzień, 10–14°C wieczorem. Na lodowcu Chalaadi: ciepła bluza + kurtka windproof</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 10 SVANETI: USHGULI ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ushguli%20Svaneti%20Georgia.JPG?width=1400" alt="Ushguli UNESCO panorama" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 10 · 11.08</div><span class="driver-badge">Lokalny 4×4 z kierowcą-Svanem</span>
+        <h3 class="day-title">Ushguli — najwyżej zamieszkana wioska Europy (UNESCO)</h3>
+        <div class="day-loc">📍 Mestia → Ushguli (47 km szutrem) → Mestia</div>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Ushguli%20Svaneti%20Georgia.JPG?width=600" alt="Ushguli wioska 2100m" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Cały dzień (8:30–17:30)</div>
+        <div class="attr-name">🗼 Ushguli (2100 m, UNESCO) <span class="top10-badge">🏆 TOP 10 · #1</span></div>
+        <div class="attr-desc">Wyjazd 8:30 z lokalnym kierowcą-Svanem (4×4 Delica/Land Cruiser, ~$100-120 za rodzinę cały dzień). Pierwsze 30 km — asfalt, ostatnie 17 km — szuter z brodami przez strumienie. <strong>2,5 h w jedną stronę</strong>. W Ushguli: ponad 200 średniowiecznych wież Svan (XI-XII w.) w czterech przysiółkach, w panoramie <strong>Shkhary 5193 m</strong> (najwyższy szczyt Gruzji). Najwyżej stale zamieszkana wioska Europy.</div>
+        <span class="attr-tag">🏔️ Shkhara 5193 m w tle</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Village%20Chazhashi.jpg?width=600" alt="Chazhashi Ushguli wieże" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">W Ushguli (11:00–15:00)</div>
+        <div class="attr-name">🏯 Chazhashi Museum-Reserve + Kościół Lamaria</div>
+        <div class="attr-desc">Spacer po Ushguli: <strong>Chazhashi</strong> — najlepiej zachowany kompleks wież + muzeum etnograficzne (10 GEL/os). <strong>Kościół Lamaria</strong> (XI w.) na wzgórzu — kamienna kapliczka z najlepszym widokiem na Shkharę, freski w środku, miejsce kultu Marii w wersji „wojennej" (Svan synkretyzm pogańsko-chrześcijański). Lunch w lokalnym guesthouasie — domowe khachapuri, lobiani, kompot z dzikich jagód (~40-50 GEL/os).</div>
+      </div>
+    </div>
+
+    <div class="tip">⚠️ <strong>NIE WYJEŻDŻAJCIE z Ushguli później niż 16:00</strong> — droga niebezpieczna po zmroku (brody przez strumienie, kamienie, nawet 4×4 lepiej w dzień). W razie ulewy droga może być nieprzejezdna przez kilka godzin. <br>📷 <strong>Najlepszy widok:</strong> punkt widokowy <strong>Mami Pass</strong> w połowie drogi (asfalt → szuter) — panorama Ushby + Tetnuldi + Mestii w dolinie. Krótki postój ~20 min.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lunch w Ushguli (lokalny guesthouse). Pożegnalna kolacja w Mestii — Old House Mestia z pieśniami Svan</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">Mestia Eco Hut — to samo miejsce (3. noc, wymeldowanie 12.08 do 11:00)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">⚠️ Pogoda</div><div class="day-foot-val">Ushguli 2100 m: 15–22°C dzień, 7–12°C noc. Możliwe poranne przymrozki</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 11 MESTIA → MARTVILI → KUTAISI ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Martvili%20Canyon%20Waterfalls.jpg?width=1400" alt="Kanion Martwili turkusowa woda" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 11 · 12.08</div>
+        <h3 class="day-title">Mestia → Kanion Martwili → Kutaisi</h3>
+        <div class="day-loc">📍 Mestia → Khaishi → Zugdidi → Senaki → Martvili → Kutaisi</div>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Martvili%20Canyon%20Waterfalls.jpg?width=600" alt="Rejs Kanion Martwili" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Po południu (13:00–15:30)</div>
+        <div class="attr-name">🚣 Kanion Martwili — rejs przez turkusowy wąwóz <span class="top10-badge">🏆 TOP 10 · #5</span></div>
+        <div class="attr-desc">Po drodze z Mestii do Kutaisi (~5,5 h jazdy). Rejs małymi łódkami przez wąski kanion z wodospadami (~30 min, każdy w kamizelce). Woda krystalicznie turkusowa, skały po obu stronach wznoszą się kilkadziesiąt metrów. <strong>Jeden z najbardziej fotogenicznych punktów Gruzji.</strong> Po rejsie spacer po platformach widokowych nad kanionem (~1 h). Cena: 17 GEL/os + 17 GEL łódka.</div>
+        <span class="attr-tag">📸 Najbardziej fotogeniczne</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Downtown%20Kutaisi%20%26%20White%20Bridge%20as%20seen%20from%20Mt%20Gora%20%28August%202011%29-cropped.jpg?width=600" alt="Kutaisi przyjazd" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wieczór (17:00+)</div>
+        <div class="attr-name">🏨 Przyjazd do Kutaisi — runda 2 (3 noce)</div>
+        <div class="attr-desc">Po krótkim lunchu w Martvili — 45 min do Kutaisi. Zameldowanie w hotelu (kontynuacja rezerwacji z D7 lub nowy obiekt). Kolacja na Placu Davida Aghmashenebeli — kuchnia mingrelska (orzechy, ostre przyprawy, kurczak Megruli).</div>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Martvili w sierpniu bywa tłumny — przyjedźcie najpóźniej 13:00, kolejki na łódki rosną po południu. <strong>Opcja:</strong> w okolicy istnieją małe rodzinne winiarnie Ojaleshi (Salkhino Palace) — Samegrelo qvevri. Status zmienia się rok do roku, sprawdzić przed wyjazdem.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lunch w Martvili. Kolacja w Kutaisi — kuchnia mingrelska</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <strong><a href="https://www.booking.com/hotel/ge/terasa-kutaisi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Hotel Terrace Kutaisi</a></strong> — 2 pokoje Superior (Booking.com 6044704208, PIN 6768). N10, 26 May II Aly. 1. z 2 nocy 12→14.08, zameldowanie od 15:00, <strong>843,04 GEL za 2 pokoje kartą</strong>. Śniadanie + parking w cenie. Tel. +995 599 624 244.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Trasa</div><div class="day-foot-val">~280 km / 5,5 h jazdy + 2 h kanion = 7-8 h dnia</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 12 KUTAISI: GELATI + SATAPLIA ── -->
+  <div id="kutaisi" class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sataplia.%20A%20dinosaur%20footprint%20%28Photo%20A.%20Muhranoff%2C%202011%29.jpg?width=1400" alt="Sataplia ślady dinozaurów" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 12 · 13.08</div>
+        <h3 class="day-title">Kutaisi — Gelati, Sataplia, Bagrati</h3>
+        <div class="day-loc">📍 Klasztor Gelati · Motsameta · Sataplia · Katedra Bagrati</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Imeretia%2C%20Gelati%2C%20Monastyr%20Gelati%20%2819%29.jpg?width=600" alt="Klasztor Gelati UNESCO" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Rano (10:00–12:00)</div>
+        <div class="attr-name">⛪ Klasztor Gelati (XI w., UNESCO) + Motsameta</div>
+        <div class="attr-desc">Najważniejszy kompleks monastyczny Gruzji. Wewnątrz niesamowite mozaiki i freski z XII w. Klasztor Motsameta po drodze — zawisł na skałach nad przełomem rzeki jak orzeł.</div>
+        <span class="attr-tag">🏛️ UNESCO</span>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Sataplia.%20A%20dinosaur%20footprint%20%28Photo%20A.%20Muhranoff%2C%202011%29.jpg?width=600" alt="Sataplia ślady dinozaurów" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Południe (12:30–15:00)</div>
+        <div class="attr-name">🦕 Sataplia — Ślady Dinozaurów! <span class="top10-badge">🏆 TOP 10 · #9</span></div>
+        <div class="attr-desc">Tropy dinozaurów sprzed 120 mln lat zachowane w skale + jaskinia ze stalaktytami + szklany taras widokowy zawieszony nad lasem. <strong>Absolutny HIT dla dzieci</strong> — gwarantowany zachwyt! (17 GEL/dorosły)</div>
+        <span class="attr-tag">⭐ Hit dla dzieci</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Kutaisi%2C%20Katedra%20Bagrati%20%2825%29.jpg?width=600" alt="Katedra Bagrati Kutaisi UNESCO" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Popołudnie</div>
+        <div class="attr-name">🏛️ Katedra Bagrati + bazar</div>
+        <div class="attr-desc">XI-wieczna katedra na wzgórzu nad miastem. Most nad Rioni, lokalny bazar zielony — kupcie churczchelę i suszone owoce na drogę.</div>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Sataplia otwiera się o 10:00 — bądźcie tam o otwarciu (Gelati można odwiedzić rano przed Sataplią, bardziej logistycznie). Po południu w sierpniu kolejki rosną i robi się gorąco.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lunch w Sataplii (parkowa restauracja). Kolacja w Kutaisi — mingrelskie ozadeleulo, sulguni</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ Hotel Terrace Kutaisi — to samo miejsce (2. z 2 nocy, wymeldowanie 14.08 do 11:00)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">⚠️ Bilety</div><div class="day-foot-val">Sataplia: jutro rezerwujcie bilety online do Prometeusza tydzień wcześniej</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAY 13 PROMETEUSZ → KVARIATI ── -->
+  <div class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Prometheus%20cave%2C%20Georgia.jpg?width=1400" alt="Jaskinia Prometeusza" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dzień 13 · 14.08</div>
+        <h3 class="day-title">Jaskinia Prometeusza → Batumi (morze!)</h3>
+        <div class="day-loc">📍 Kutaisi → Kumistavi (Prometeusz) → Samtredia → Kobuleti → Batumi</div>
+      </div>
+    </div>
+
+    <div class="attr top10-highlight">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Prometheus%20cave%2C%20Georgia.jpg?width=600" alt="Stalaktyty Prometeusz" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Rano (10:00–13:00)</div>
+        <div class="attr-name">🕳️ Jaskinia Prometeusza — Rejs Łódką! <span class="top10-badge">🏆 TOP 10 · #4</span></div>
+        <div class="attr-desc">Wymeldowanie z Kutaisi rano (8:30), wyjazd 9:30. Jedna z największych jaskiń Europy — gigantyczne sale ze stalaktytami oświetlone kolorową iluminacją. FINAŁ: <strong>rejs łódką podziemną rzeką wewnątrz jaskini</strong> (40 GEL/os, rejs +17 GEL). Lunch przy parkingu jaskini ok. 13:00.</div>
+        <span class="attr-tag act act-cave">🕳️ Jaskinia</span><span class="attr-tag act act-water">🚣 Woda</span><span class="attr-tag act act-kid">🦕 Dzieci</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Kvariati%20Adjara.jpg?width=600" alt="Jazda do Kvariati" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Popołudnie (14:30–17:00)</div>
+        <div class="attr-name">🚗 Kumistavi → Batumi (~2,5 h, 150 km)</div>
+        <div class="attr-desc">Wyjazd po lunchu. Trasa: Kumistavi → Samtredia → Kobuleti → Batumi. Krajobraz subtropikalny: pola herbaciane, palmy, gaje cytrusowe. Krótki postój w Kobuleti na lody.</div>
+        <span class="attr-tag act act-transit">🛣️ Transit</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Batumi%20sunset.jpg?width=600" alt="Pierwsze morze Kvariati" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Wieczór (17:00+)</div>
+        <div class="attr-name">🌊 Pierwsze morze + zameldowanie (3 noce!)</div>
+        <div class="attr-desc">Zameldowanie w <strong>Heart of Boulvard</strong> w centrum Batumi (od 13:30, klucze przekazuje obsługa — tel. +995 557 303 080). Pierwsze spotkanie z Morzem Czarnym — bulwar i plaża miejska na wyciągnięcie ręki. Spokojna kolacja przy nadmorskim bulwarze.</div>
+        <span class="attr-tag act act-sea">🌊 Morze</span><span class="attr-tag act act-food">🍽️ Kolacja</span>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Wskazówka:</strong> Bilety do Jaskini Prometeusza rezerwujcie online min. tydzień wcześniej (gnta.ge). W jaskini jest chłodno (~14°C) — weźcie bluzę, w aucie zostawcie ubranie na zmianę. <strong>Spakujcie się wieczorem D12</strong> — D13 rano wymeldowanie i nie wracacie do Kutaisi.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lunch przy Prometeuszu. Kolacja w Batumi — pierwsza ryba z Morza Czarnego!</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <a href="https://www.booking.com/hotel/ge/apartment-merab-batumi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline"><strong>Heart of Boulvard</strong></a>, Batumi — apart. 2 sypialnie (1. z 3 nocy). Booking 6620036507, 1188 GEL gotówką.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Trasa</div><div class="day-foot-val">~200 km / 3,5 h jazdy + 3 h jaskini = 8 h dnia</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAYS 14–15 BEACH (3 noce w Kvariati) ── -->
+  <div id="morze" class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Batumi%20sunset.jpg?width=1400" alt="Batumi morze Czarne" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dni 14–15 · 15–16.08</div>
+        <h3 class="day-title">Adżaria — Botaniczny + Morze + Rafting</h3>
+        <div class="day-loc">📍 Batumi · Ogród Botaniczny Batumi · Aczaristskali (rafting) · Bulwar Batumi</div>
+      </div>
+    </div>
+
+    <div class="beach-grid">
+      <div class="beach-card">
+        <img class="beach-card-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Batumi%20Boulevard%20Magnolia.jpg?width=600" alt="Ogród Botaniczny Batumi">
+        <div class="beach-card-body">
+          <div class="beach-card-title">🌿 Ogród Botaniczny Batumi (Dzień 14, rano)<br><span class="attr-tag act act-nature">🌿 Natura</span></div>
+          <div class="beach-card-desc">9 km na północ od Batumi (Mtsvane Kontskhi). <strong>Jeden z najpiękniejszych ogrodów byłego ZSRR</strong>, założony 1912 — 113 ha, 9 stref klimatycznych. Ścieżki nad klifami Morza Czarnego, bambusy, kaktusy, palmy. ~3 h zwiedzania. 15 GEL/os.</div>
+        </div>
+      </div>
+      <div class="beach-card">
+        <img class="beach-card-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Kvariati%20Adjara.jpg?width=600" alt="Plaża Kvariati popołudnie">
+        <div class="beach-card-body">
+          <div class="beach-card-title">🏖️ Plaża — Batumi lub Kvariati (Dzień 14, popołudnie)<br><span class="attr-tag act act-sea">🌊 Morze</span></div>
+          <div class="beach-card-desc">Plaża miejska Batumi tuż przy apartamencie, albo wypad ~15–20 min autem na kameralną, kamienistą plażę Kvariati (czystsza, mniej tłumna). Kąpiel, SUP/snorkeling, gra w piłkę. Woda 24-26°C.</div>
+        </div>
+      </div>
+      <div class="beach-card">
+        <img class="beach-card-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Batumi%20Boulevard%20Magnolia.jpg?width=600" alt="Bulwar Batumi wieczór">
+        <div class="beach-card-body">
+          <div class="beach-card-title">🏙️ Bulwar Batumi (Dzień 14, wieczór)<br><span class="attr-tag act act-city">🏙️ Miasto</span><span class="attr-tag act act-food">🍽️ Kolacja</span></div>
+          <div class="beach-card-desc">6 km bulwaru: rowery i hulajnogi, <strong>fontanny tańczące o 21:00 i 22:00</strong> (do muzyki klasycznej), ruchome rzeźby Ali i Nino o zachodzie, diabelski młyn. Kolacja w starym mieście Batumi (chaczapuri adżarski!).</div>
+        </div>
+      </div>
+      <div class="beach-card" style="border:1px solid #D4AF37;box-shadow:0 4px 18px rgba(212,175,55,.18)">
+        <img class="beach-card-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Aragvi%20confluence%20Gruzia%202019%203.jpg?width=600" alt="Rafting Aczaristskali">
+        <div class="beach-card-body">
+          <div class="beach-card-title">🚣 Rafting Aczaristskali (Dzień 15) <span class="top10-badge">🏆 TOP 10 · #6</span><br><span class="attr-tag act act-water">🚣 Woda</span><span class="attr-tag act act-mountain">🏔️ Góry</span></div>
+          <div class="beach-card-desc">Górski spływ rzeką w sercu Adżarii — <strong>klasa II–III</strong>, ok. 2 h, lodowata woda z topniejących śniegów Małego Kaukazu. Operator (Adjara Rafting) zapewnia transfer z hotelu w Batumi, kaski, kamizelki, instruktora i lunch adżarski. <strong>~80–120€/os., dzieci 10+ lat.</strong> Wieczorem ostatnia kolacja nad morzem.</div>
+        </div>
+      </div>
+      <div class="beach-card">
+        <img class="beach-card-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Castle%20of%20Gonio.2.jpg?width=600" alt="Twierdza Gonio">
+        <div class="beach-card-body">
+          <div class="beach-card-title">🏰 Twierdza Gonio-Apsaros (rano D16)<br><span class="attr-tag act act-fortress">🏰 Twierdza</span></div>
+          <div class="beach-card-desc">Krótka wizyta przed wyjazdem do Borjomi — starożytna twierdza rzymska z I w. n.e., jedna z najlepiej zachowanych w regionie. Według legendy pochowany tu Apostoł Maciej. 5 min jazdy od Gonio (10 GEL).</div>
+        </div>
+      </div>
+      <div class="beach-card">
+        <img class="beach-card-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Sarpi%20Beach%20%E2%80%94%20Georgia.jpg?width=600" alt="Sarpi plaża graniczna">
+        <div class="beach-card-body">
+          <div class="beach-card-title">🏖️ Sarpi — opcjonalny postój (D16)<br><span class="attr-tag act act-sea">🌊 Morze</span></div>
+          <div class="beach-card-desc">Wioska przy granicy z Turcją. Najcichsza i najbardziej dzika plaża w okolicy. Kultowa nowoczesna architektura granicznego pawilonu (jak żagiel). 5 min od Gonio, ~25 min od Batumi.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>3 noce w Batumi</strong> (D13 wieczór + D14 + D15, Heart of Boulvard) dają komfort — Botaniczny, plaża, bulwar, rafting wszystko bez stresu. Baza w centrum przy bulwarze; na kameralne plaże Kvariati/Gonio ~15–20 min autem. Plaże kamieniste — Crocs / buty do wody obowiązkowo. <strong>15 sierpnia to święto Mariamoba</strong> — w cerkwiach tłoczniej, ale Wam to nie przeszkadza w dniu plażowym.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Adżarskie chaczapuri (łódka z jajkiem!), ryba z grilla, lokalna lemoniada. Lunch adżarski wliczony w pakiet raftingu.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">✅ <a href="https://www.booking.com/hotel/ge/apartment-merab-batumi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline"><strong>Heart of Boulvard</strong></a>, Batumi — apart. 2 sypialnie, <strong>3 noce łącznie</strong> (D13–15, 1188 GEL gotówką). Booking 6620036507.</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🌡️ Morze</div><div class="day-foot-val">Woda 24–26°C. Sierpień — najcieplejszy miesiąc na wybrzeżu.</div></div>
+    </div>
+  </div>
+
+  <!-- ── DAYS 16–17 BORJOMI RETURN ── -->
+  <div id="borjomi" class="day">
+    <div class="day-hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Borjomi%20Central%20Park%2C%20Borjomi%2C%20Georgia.%20July%202024.jpg?width=1400" alt="Park Borjomi" loading="lazy">
+      <div class="day-hero-overlay"></div>
+      <div class="day-hero-meta">
+        <div class="day-badge">Dni 16–17</div>
+        <h3 class="day-title">Powrót przez Borjomi</h3>
+        <div class="day-loc">📍 Batumi → Gonio → Kutaisi → Borjomi → lotnisko Tbilisi</div>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Forest%20trail%20near%20Likani%20Station%20in%20Borjomi-Kharagauli%20National%20Park.jpg?width=600" alt="Borjomi-Kharagauli las" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Dzień 16 (17.08) · Cały dzień</div>
+        <div class="attr-name">🚗 Gonio → Borjomi (krótki przegląd + 4 h jazdy)</div>
+        <div class="attr-desc">Spokojne śniadanie, krótki postój w <strong>Twierdzy Gonio-Apsaros</strong> (9:30–11:00, 10 GEL — opcjonalnie też plaża Sarpi). Wyjazd ok. 11:00 trasą przez Kobuleti, Samtredia, Kutaisi (lunch), Khashuri — łącznie 360 km, 4–4,5 h. Borjomi to idealny przystanek pośrodku.</div>
+        <span class="attr-tag">🛣️ Spokojny etap</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/2016%20Bord%C5%BComi%2C%20Park%20Centralny%20%2801%29.jpg?width=600" alt="Park Borjomi kolejka" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Dzień 16 · Popołudnie</div>
+        <div class="attr-name">🌲 Park Centralny Borjomi</div>
+        <div class="attr-desc">Wjazd przez bramę do parku. <strong>Darmowa woda mineralna</strong> prosto ze źródła (smakuje słono i siarkowo — spróbować trzeba!). Kolejka linowa na górę z punktem widokowym. <strong>Kolejka wąskotorowa</strong> przez las (kursuje co godzinę — dzieci uwielbiają). Plac zabaw, basen termalny pod gołym niebem.</div>
+        <span class="attr-tag">👨‍👩‍👧‍👦 Hit dla dzieci</span>
+      </div>
+    </div>
+
+    <div class="attr">
+      <img class="attr-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Likani%20palace.%20Borjomi.jpg?width=600" alt="Borjomi Likani Palace" loading="lazy">
+      <div class="attr-body">
+        <div class="attr-time">Dzień 17 (18.08) · Cały dzień</div>
+        <div class="attr-name">✈️ Borjomi → Tbilisi → Wylot wieczorny</div>
+        <div class="attr-desc">Spokojny poranek — śniadanie w hotelu, krótki spacer po parku, napełnienie butelek wodą mineralną na drogę. Wyjazd ok. 10:30, <strong>2,5 h spokojnej jazdy autostradą E60</strong> przez Khashuri i Mtskhetę. <strong>Tankowanie do pełna ~13:30</strong> (Wissol/SOCAR pod Tbilisi, paragon do zachowania). <strong>Zwrot auta RentMotors na TBS do 16:00</strong> (deadline z voucheru) — inspekcja, zdjęcia, zwolnienie blokady kaucji 450 USD. <strong>LO718 odlot 18:00</strong>, Warszawa 19:55, LO3879 22:45 → Katowice 23:35.</div>
+      </div>
+    </div>
+
+    <div class="tip">⚠️ <strong>Wyjazd z Borjomi najpóźniej 10:30</strong>. Bufor ciasny: tankowanie + zwrot auta RentMotors deadline 16:00, check-in LOT ~17:00. Taryfa LOT jest <strong>NONREFUNDABLE</strong>, spóźnienie na samolot = utrata całego biletu powrotnego.</div>
+    <div class="day-footer">
+      <div class="day-foot-item"><div class="day-foot-label">🍽️ Kuchnia</div><div class="day-foot-val">Lokalna kuchnia w Borjomi — pstrąg z grilla, chinkali, woda mineralna ze źródła</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🏠 Nocleg</div><div class="day-foot-val">Borjomi Likani Resort 3★ z basenem, Crowne Plaza Borjomi (~80–120€/noc)</div></div>
+      <div class="day-foot-item"><div class="day-foot-label">🚗 Trasa</div><div class="day-foot-val">D16: 360 km / 4-4,5 h (Batumi→Borjomi). D17: 160 km / 2,5 h (Borjomi→TBS)</div></div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════════ FOOD ═══════════════ -->
+<section id="kuchnia" class="section food-section">
+  <div class="wrap">
+    <div class="eyebrow">Smaki Gruzji</div>
+    <h2 class="section-title">Kuchnia — Co Koniecznie Zjeść</h2>
+    <p class="section-intro">Gruzja to kraj, w którym jedzenie jest formą miłości. Każdy posiłek to wydarzenie, każdy stół to uczta. Plus w tej trasie dostajecie unikalne dania <strong>z trzech różnych regionów</strong>: Tbilisi/Kachetia, Imeretia/Mingrelia oraz Svaneti.</p>
+    <div class="food-grid">
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Khinkali%20mixed.jpg?width=600" alt="Chinkali" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Chinkali</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Duże pierogi z mięsem, grzybami lub ziemniakami. Je się rękami — najpierw wysysa się bulion ze środka!</div>
+          <div class="food-card-where">📍 Wszędzie w Gruzji · hit dla dzieci</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Khachapuri%20Adjaruli%20with%20egg%20and%20butter%202016.jpg?width=600" alt="Chaczapuri adżarski" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Chaczapuri Adżarski</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Placek-łódka z roztopionym sulguni + masłem + surowym jajkiem w środku. Najbardziej kultowe w Batumi i Kvariati.</div>
+          <div class="food-card-where">📍 Batumi, Kvariati, Adżaria</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kakheti%20%2810065023153%29.jpg?width=600" alt="Wino qvevri" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Wino qvevri</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Fermentowane w glinianych amforach zakopanych w ziemi — metoda stara 8000 lat (UNESCO). Baia's (Imeretia, Tsolikouri) — D7 wieczorem, z gospodynią przy stole.</div>
+          <div class="food-card-where">📍 Baia's Wine (D7)</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kubdari.jpg?width=600" alt="Kubdari pieróg Svan" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Kubdari (Svan)</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Pieróg-placek z mięsem siekanym ostrym nożem, z gorącą paprzyczką — <strong>tylko w Svaneti</strong>! Tradycyjne danie pasterzy Svan.</div>
+          <div class="food-card-where">📍 Mestia, Ushguli</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mchadi%202.jpg?width=600" alt="Chvishtari placek kukurydziany Svan" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Chvishtari (Svan)</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Placek z mąki kukurydzianej z serem sulguni — <strong>tylko w Svaneti</strong>! Smażony, ciągliwy, sycący. Doskonały na hiking.</div>
+          <div class="food-card-where">📍 Mestia, Ushguli</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mtsvadi.jpg?width=600" alt="Mtsvadi szaszłyk" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Mtsvadi</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Gruziński szaszłyk — wieprzowina lub wołowina marynowana w soku z granatu i cebuli, pieczona na wonnym drewnie.</div>
+          <div class="food-card-where">📍 Kazbegi, Kachetia, cała Gruzja</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Badrijani%20%28cropped%29.jpg?width=600" alt="Badridżani" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Badridżani</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Bakłażan faszerowany pastą z orzechów włoskich, czosnku, kolendry. Zimna przekąska, klasyk gruzińskiego stołu.</div>
+          <div class="food-card-where">📍 Cała Gruzja, zwłaszcza obiad w Pasanauri (D4)</div>
+        </div>
+      </div>
+
+      <div class="food-card">
+        <div class="food-card-img">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Churchkhela%20on%20the%20market.jpg?width=600" alt="Churchkhela" loading="lazy">
+          <div class="food-card-img-overlay"></div>
+          <div class="food-card-name">Churchkhela</div>
+        </div>
+        <div class="food-card-body">
+          <div class="food-card-desc">Orzechy nawleczone na nić i wielokrotnie maczane w gęstym soku winogronowym — gruzińskie „Snickers". Idealna przekąska na trasę.</div>
+          <div class="food-card-where">📍 Bazary, sklepy, pamiątki</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ NOCLEGI ═══════════════ -->
+<section id="noclegi" class="section accom-section">
+  <div class="wrap">
+    <div class="eyebrow">Gdzie spać</div>
+    <h2 class="section-title">Rekomendowane Noclegi</h2>
+    <p class="section-intro">Dobrane do charakteru każdego etapu — autentyczne, komfortowe, z widokami i lokalnym klimatem. Łącznie 16 nocy (w Tbilisi 4 doby — noc 1→2.08 wykupiona pod poranny przylot).</p>
+
+    <div style="background:#f6f1e7;border:1px solid #e0d6c2;border-radius:14px;padding:22px 24px;margin:0 0 28px">
+      <div style="font-weight:700;color:#5a8c40;letter-spacing:.5px;font-size:12px;text-transform:uppercase;margin-bottom:14px">✅ Potwierdzone rezerwacje noclegowe — pełne dane</div>
+      <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.5">
+        <thead><tr style="text-align:left;border-bottom:2px solid #d8cdb6">
+          <th style="padding:7px 10px;color:#7a6a4a">Pole</th>
+          <th style="padding:7px 10px;color:#2c2c2c">Best Point — Tbilisi</th>
+          <th style="padding:7px 10px;color:#2c2c2c">Cozy Home Kazbegi — Stepancminda</th>
+          <th style="padding:7px 10px;color:#2c2c2c">Mestia Eco Hut — Mestia</th>
+        </tr></thead>
+        <tbody>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Obiekt</td><td style="padding:6px 10px"><a href="https://www.booking.com/hotel/ge/best-point-tbilisi.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Best Point ↗</a></td><td style="padding:6px 10px"><a href="https://www.booking.com/hotel/ge/cozy-home-kazbegi-stepantsminda1.html" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Cozy Home Kazbegi ↗</a></td><td style="padding:6px 10px"><a href="https://www.airbnb.com/rooms/33189318" target="_blank" rel="noopener" style="color:#3b6cb0;font-weight:600">Mestia Eco Hut ↗</a> (Airbnb)</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Nr potwierdzenia · PIN</td><td style="padding:6px 10px">5782619364 · 5990</td><td style="padding:6px 10px">6814728641 · 4249</td><td style="padding:6px 10px">HMAQY8TA43 · —</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Typ · Dni</td><td style="padding:6px 10px">Apartament 2 sypialnie, 120 m² · D1–D3</td><td style="padding:6px 10px">Dom 3 sypialnie · D4–D6</td><td style="padding:6px 10px">Całe miejsce (eco hut) · D8–D10</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Zameldowanie</td><td style="padding:6px 10px">doba od sob. 1.08 · wejście uzgodnione <strong>niedz. 2.08 ok. 06:00</strong></td><td style="padding:6px 10px">śr. 5.08, 15:00–23:30</td><td style="padding:6px 10px">niedz. 9.08, od 14:00</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Wymeldowanie</td><td style="padding:6px 10px">śr. 5.08, 8:00–11:00</td><td style="padding:6px 10px">sob. 8.08, 8:00–12:00</td><td style="padding:6px 10px">śr. 12.08, do 11:00</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Goście</td><td style="padding:6px 10px">2 doroślych + 2 dzieci (11, 13)</td><td style="padding:6px 10px">2 doroślych + 2 dzieci (11, 13)</td><td style="padding:6px 10px">4 (max 4)</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Adres</td><td style="padding:6px 10px">Zhoneti 15, Awlabari, 0103 Tbilisi</td><td style="padding:6px 10px">Targmani Street, 4701 Stepancminda</td><td style="padding:6px 10px">Mestia, Georgia</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Gospodarz / telefon</td><td style="padding:6px 10px">+995 597 31 13 44</td><td style="padding:6px 10px">+995 558 173 134</td><td style="padding:6px 10px">Nariman (przez Airbnb)</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Cena · płatność</td><td style="padding:6px 10px"><strong>972 GEL</strong> (~350 €) · tylko gotówka</td><td style="padding:6px 10px"><strong>1006,02 GEL</strong> (~370 €) · tylko gotówka</td><td style="padding:6px 10px"><strong>1234,72 PLN</strong> (~285 €) · karta (Airbnb)</td></tr>
+        <tr style="border-bottom:1px solid #e8dfca"><td style="padding:6px 10px;color:#7a6a4a">Bezpłatne odwołanie do</td><td style="padding:6px 10px">30.07.2026 23:59</td><td style="padding:6px 10px">3.08.2026 23:59</td><td style="padding:6px 10px">10.07.2026 14:00</td></tr>
+        <tr><td style="padding:6px 10px;color:#7a6a4a">Klucze · wyżywienie</td><td style="padding:6px 10px">obsługa na miejscu (zadzwoń) · brak w cenie</td><td style="padding:6px 10px">obsługa na miejscu (zadzwoń) · brak w cenie</td><td style="padding:6px 10px">gospodarz Nariman · brak w cenie</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div style="margin-top:14px;font-size:12.5px;color:#7a6a4a">💡 Best Point i Cozy Home — wyłącznie gotówka: przygotujcie <strong>~1978,02 GEL (≈710 €)</strong>. Mestia Eco Hut opłacona kartą przez Airbnb (pobranie 2.07). ⚠️ W Mestia Eco Hut brak czujnika dymu/czadu — warto zabrać przenośny czujnik.</div>
+    </div>
+
+    <div class="accom-grid">
+
+      <div class="accom-card">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Old%20Town%2C%20Tbilisi%2C%20Georgia%20%2848808296988%29.jpg?width=700" alt="Tbilisi Stare Miasto" loading="lazy"></div>
+        <div class="accom-body">
+          <div class="accom-region r-city">🏙️ Tbilisi — Dni 1–3</div>
+          <div class="accom-title">✅ <a href="https://www.booking.com/hotel/ge/best-point-tbilisi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Best Point</a> — apartament 2 sypialnie, 120 m² (4 doby)</div>
+          <div class="accom-desc">Potwierdzony przez Booking.com (nr 5782619364, PIN 5990). Zhoneti 15, Awlabari. <strong>1→5.08</strong> — doba od soboty wykupiona po to, żeby wejść nad ranem po nocnym locie; obiekt potwierdził wydanie kluczy o ok. 06:00. Sypialnia 1: 3 łóżka pojedyncze, sypialnia 2: duże podwójne. Klimatyzacja, bezpłatny prywatny parking, taras. <strong>972 GEL za całość, płatność wyłącznie gotówką.</strong> Tel. +995 597 31 13 44. Bezpłatne odwołanie do 30.07.</div>
+          <span class="accom-price">972 GEL / 4 doby</span>
+        </div>
+      </div>
+
+      <div class="accom-card">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/House%20and%20Countryside%20-%20Kazbegi%20-%20Greater%20Caucasus%20-%20Georgia%20-%2002%20%2817952980374%29.jpg?width=700" alt="Guesthouse Kazbegi widok" loading="lazy"></div>
+        <div class="accom-body">
+          <div class="accom-region r-mountain">🏔️ Kazbegi / Stepancminda — Dni 4–6</div>
+          <div class="accom-title">✅ <a href="https://www.booking.com/hotel/ge/cozy-home-kazbegi-stepantsminda1.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Cozy Home Kazbegi</a> — dom 3 sypialnie (3 noce)</div>
+          <div class="accom-desc">Potwierdzony przez Booking.com (nr 6814728641). Targmani Street, Stepancminda. 5→8.08, zameldowanie 15:00–23:30. <strong>1006,02 GEL za całość, płatność gotówką.</strong> Tel. +995 558 173 134 — zadzwońcie po przyjeździe. Bezpłatne odwołanie do 3.08.</div>
+          <span class="accom-price">1006,02 GEL / 3 noce</span>
+        </div>
+      </div>
+
+      <div class="accom-card" style="border:2px solid #7A1E3E;box-shadow:0 4px 18px rgba(122,30,62,.18)">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Qvevri%20Mesashunawines.jpg?width=700" alt="Baia's Wine guesthouse"></div>
+        <div class="accom-body">
+          <div class="accom-region r-wine">🍷 Baia's Wine — Baghdati — Dzień 7 ✅ POTWIERDZONY</div>
+          <div class="accom-title">Baia's Wine Guesthouse (1 noc z pełnym pakietem)</div>
+          <div class="accom-desc">Rodzinny dom winiarki Baii Abuladze w Baghdati. <strong>Pakiet wieczorny:</strong> kolacja z 6-8 winami z qvevri, domowa kuchnia Baii (chashushuli, satsivi), opowieści o tradycji winiarskiej. <strong>Rano:</strong> śniadanie + tour po winnicy + degustacja. Likwiduje noc transitową w Kutaisi i daje immersyjne wino-doświadczenie. <strong>Rezerwujcie 4-6 tyg. wcześniej</strong> przez baiaswine.com lub WhatsApp.</div>
+          <span class="accom-price">70–100€ / os. (z pełnym wyżywieniem)</span>
+        </div>
+      </div>
+
+      <div class="accom-card" style="border:2px solid #7A1E3E;box-shadow:0 4px 18px rgba(122,30,62,.18)">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Svaneti%20Range%20%28view%20from%20Mestia%29.jpg?width=700" alt="Mestia Svaneti hotel"></div>
+        <div class="accom-body">
+          <div class="accom-region r-svaneti">🗼 Svaneti — Mestia — Dni 8–10 ✅ POTWIERDZONE</div>
+          <div class="accom-title">✅ <a href="https://www.airbnb.com/rooms/33189318" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Mestia Eco Hut</a> (3 noce)</div>
+          <div class="accom-desc">Potwierdzony przez Airbnb (kod <strong>HMAQY8TA43</strong>, gospodarz Nariman). Całe miejsce. 9→12.08, zameldowanie od 14:00, wymeldowanie do 11:00. <strong>1234,72 PLN za całość, opłacone kartą przez Airbnb.</strong> Bezpłatne odwołanie do 10.07. ⚠️ Brak czujnika dymu/czadu — zabierzcie przenośny czujnik czadu.</div>
+          <span class="accom-price">1234,72 PLN / 3 noce</span>
+        </div>
+      </div>
+
+      <div class="accom-card">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Kutaisi%2C%20Katedra%20Bagrati%20%2825%29.jpg?width=700" alt="Kutaisi noc" loading="lazy"></div>
+        <div class="accom-body">
+          <div class="accom-region r-city">⛪ Kutaisi — Dni 11–12 (2 noce) ✅ POTWIERDZONY</div>
+          <div class="accom-title">✅ <a href="https://www.booking.com/hotel/ge/terasa-kutaisi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Hotel Terrace Kutaisi</a> — 2 pokoje Superior</div>
+          <div class="accom-desc">Potwierdzony przez Booking.com (nr 6044704208, PIN 6768). N10, 26 May II Aly., Kutaisi. 12→14.08, zameldowanie od 15:00. <strong>843,04 GEL za 2 pokoje, płatność kartą (pobranie 8.08).</strong> Klimatyzacja, balkon z widokiem na ogród, <strong>śniadanie i parking w cenie.</strong> Tel. +995 599 624 244. Bezpłatne odwołanie do 9.08. 📝 Życzenie: 2 pokoje połączone drzwiami — potwierdzić z obiektem. <strong>D13 po Prometeuszu jedziecie prosto do Batumi.</strong></div>
+          <span class="accom-price">843,04 GEL / 2 pokoje · 2 noce</span>
+        </div>
+      </div>
+
+      <div class="accom-card">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Batumi%20Boulevard%20Magnolia.jpg?width=700" alt="Bulwar Batumi apartament" loading="lazy"></div>
+        <div class="accom-body">
+          <div class="accom-region r-sea">🏖️ Batumi — Dni 13–15 (3 noce) ✅ POTWIERDZONY</div>
+          <div class="accom-title">✅ <a href="https://www.booking.com/hotel/ge/apartment-merab-batumi.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Heart of Boulvard</a> — apartament z 2 sypialniami</div>
+          <div class="accom-desc">Potwierdzony przez Booking.com (nr <strong>6620036507</strong>, PIN 8565). ul. K. Gamsakhurdia #4, 6000 Batumi. 14→17.08, zameldowanie 14.08 od 13:30, wymeldowanie 17.08 11:30–12:00. <strong>1188 GEL (~427€) za 3 noce, płatność wyłącznie gotówką</strong> (obiekt nie przyjmuje kart), bez wyżywienia. Tel. +995 557 303 080 (klucze przekazuje obsługa na miejscu). Bezpłatne odwołanie do 6.08. <strong>ℹ️ Zmiana bazy:</strong> centrum Batumi przy bulwarze zamiast Kvariati — bulwar, plaża miejska i restauracje w zasięgu spaceru; na kameralne plaże Kvariati/Gonio ~15–20 min autem.</div>
+          <span class="accom-price">1188 GEL / 3 noce</span>
+        </div>
+      </div>
+
+      <div class="accom-card">
+        <div class="accom-card-img"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Borjomi%20Central%20Park%2C%20Borjomi%2C%20Georgia.%20July%202024.jpg?width=700" alt="Park Borjomi" loading="lazy"></div>
+        <div class="accom-body">
+          <div class="accom-region r-mountain">🌲 Borjomi — Dzień 16</div>
+          <div class="accom-title">Borjomi Likani Resort lub Crowne Plaza</div>
+          <div class="accom-desc">Słynne uzdrowisko z wodą mineralną. Hotele z basenami i spa to świetny pomysł po długim dniu w aucie. <strong>Borjomi Likani 3★</strong> — basen, spa, blisko parku centralnego. Tańsze guesthouse od 50€.</div>
+          <span class="accom-price">80–120€ / noc</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PRACTICAL ═══════════════ -->
+<section id="praktyczne" class="practical-section">
+  <div class="wrap">
+    <div class="eyebrow">Info praktyczne</div>
+    <h2 class="section-title">Wszystko co musicie wiedzieć</h2>
+    <div class="prac-grid">
+
+      <div class="prac-card">
+        <div class="prac-icon">🚗</div>
+        <div class="prac-title">Transport — Toyota Corolla RentMotors + lokalne 4×4</div>
+        <div style="background:rgba(120,180,90,.14);border-left:3px solid #78b45a;padding:14px 16px;border-radius:6px;margin:12px 0 16px;font-size:13.5px;line-height:1.7">
+          <div style="font-weight:700;color:#5a8c40;letter-spacing:.5px;font-size:11px;text-transform:uppercase;margin-bottom:8px">✅ Rezerwacja potwierdzona (28.05.2026)</div>
+          <div><strong>Toyota Corolla (automat, Compact) z RentMotors via Discover Cars</strong> — numer rezerwacji <strong>D013804085</strong>, cena fix <strong>525 USD</strong> za 14 dni. W cenie: VAT, CDW (deductible 450 USD), TPL, Theft, drugi kierowca, unlimited mileage. + 2 lokalne 4×4 z kierowcą na odcinki off-road (Truso D6, Ushguli D10). Gergeti D5 sedanem po asfalcie. Marek prowadzi sam (drugi kierowca: Magdalena).</div>
+        </div>
+        <div style="background:rgba(212,175,55,.12);border-left:3px solid #D4AF37;padding:14px 16px;border-radius:6px;margin:12px 0 16px;font-size:13.5px;line-height:1.7">
+          <div style="font-weight:700;color:#D4AF37;letter-spacing:.5px;font-size:11px;text-transform:uppercase;margin-bottom:8px">📌 Auto — kiedy i gdzie</div>
+          <div style="margin-bottom:6px"><strong>🟢 Odbiór:</strong> <strong>wt. 4.08 (D3), 10:00 — RentMotors counter, Arrival Hall TBS Airport</strong>. Bolt z apartamentu ~9:15 (~25 GEL). <strong>Deadline 10:58 — bez tego anulacja!</strong></div>
+          <div style="margin-bottom:6px"><strong>🔴 Zwrot:</strong> <strong>wt. 18.08 (D17), do 16:00, lotnisko TBS</strong> (deadline z voucheru). Odlot 18:00, zwrot 2 h przed — bufor ciasny.</div>
+          <div style="margin-bottom:6px"><strong>📅 Łącznie:</strong> 14 dni najmu. Tbilisi D1-D2 = bez auta (Bolt + spacer). D3 popołudniu auto stoi pod apartamentem.</div>
+          <div style="margin-bottom:6px"><strong>🚙 Auto:</strong> Toyota Corolla (Compact, automat, 5 osób, klima). 4 plecaki trekkingowe + 4 osoby mieszczą się bez problemu. <strong>NIE wjeżdża na off-road</strong> — Truso i Ushguli z lokalnym 4×4.</div>
+          <div><strong>📞 Kontakt RentMotors:</strong> +995 511 142 424 (24/7)</div>
+        </div>
+        <div style="background:rgba(220,80,80,.10);border-left:3px solid #d05050;padding:14px 16px;border-radius:6px;margin:12px 0 16px;font-size:13.5px;line-height:1.7">
+          <div style="font-weight:700;color:#a83838;letter-spacing:.5px;font-size:11px;text-transform:uppercase;margin-bottom:8px">🔥 WAŻNE — do załatwienia przed wyjazdem</div>
+          <div style="margin-bottom:6px"><strong>🪪 IDP (Międzynarodowe Prawo Jazdy) WYMAGANE</strong> dla Marka i Magdaleny — voucher RentMotors tego wymaga (polskie prawo jazdy nie jest po angielsku). PZM, ~30 PLN, "od ręki".</div>
+          <div style="margin-bottom:6px"><strong>💳 Karta kredytowa Marka</strong> — Visa Credit lub MasterCard Credit, fizyczna, z imieniem, wytłoczonym numerem, ważna ≥ <strong>luty 2027</strong>, limit ≥ 1 000 USD. <strong>NIE Revolut Standard, NIE debetowa, NIE Apple/Google Pay.</strong></div>
+          <div><strong>🛡 Full Coverage</strong> — rozważyć dokupienie u Discover Cars (~$80-110, ~290-400 PLN). Bez tego każda szkoda nie objęta podstawowym CDW = do 1 635 PLN udziału własnego z kieszeni.</div>
+        </div>
+        <ul class="prac-items">
+          <li><strong>Lokalne 4×4 z kierowcą (2×):</strong> D6 Truso (~400 PLN), D10 Ushguli (~450 PLN). Suma ~$190-230 (~770-930 PLN) za 2 odcinki. Gergeti D5 — sedanem po asfalcie (droga otwarta od 2018); backup Delica ~65 PLN, jeśli stan drogi zły.</li>
+          <li><strong>Foteliki:</strong> ✅ NIEPOTRZEBNE — Zofia ma 152 cm (próg gruziński 150 cm).</li>
+          <li><strong>Drugi kierowca:</strong> Magdalena, gratis. <strong>Musi być fizycznie obecna przy odbiorze 4.08</strong> — inaczej nie zostanie wpisana do umowy.</li>
+          <li>Drogi w górach kręte — ostrożnie nocą, zwłaszcza po deszczu</li>
+          <li><strong>D4 — bez degustacji</strong> (Mukhrani skreślone 30.07): nikt nie pije, Marek prowadzi całą trasę Tbilisi → Stepancminda. U Baii (D7) wieczorna degustacja + nocleg na miejscu = rano Marek prowadzi normalnie.</li>
+          <li>Bolt taxi działa świetnie w Tbilisi, Batumi, Kutaisi</li>
+          <li><strong>Anulacja darmowa do 2.08.2026 10:00</strong> (zatrzymane tylko 78 PLN). Później brak zwrotu.</li>
+        </ul>
+      </div>
+
+      <div class="prac-card">
+        <div class="prac-icon">✈️</div>
+        <div class="prac-title">Loty — LOT YPIYJR</div>
+        <ul class="prac-items">
+          <li><strong>Wylot:</strong> 1.08 KTW 18:20 → WAW 19:10 (LO3886) → przesiadka 3,5 h → WAW 22:45 → TBS 04:25 (LO725)</li>
+          <li><strong>Powrót:</strong> 18.08 TBS 18:00 → WAW 19:55 (LO718) → przesiadka 2,5 h → WAW 22:45 → KTW 23:35 (LO3879)</li>
+          <li><strong>Bagaż:</strong> 1× rejestrowany 23 kg + 1× kabinowy / os.</li>
+          <li><strong>Klasa:</strong> Standard Economy, NONREF / CHNG RESTRICTED</li>
+          <li>Pełne szczegóły lotów i miejsc — sekcja <a href="#loty" style="color:var(--terra2);text-decoration:underline">✈ Wasze loty</a> na górze planu</li>
+          <li>Odprawa online: 24 h przed wylotem, lot.com lub aplikacja LOT</li>
+        </ul>
+      </div>
+
+      <div class="prac-card">
+        <div class="prac-icon">📱</div>
+        <div class="prac-title">Aplikacje i Internet</div>
+        <ul class="prac-items">
+          <li>Google Maps / Maps.me — pobierzcie mapy offline PRZED wylotem!</li>
+          <li>Google Translate + gruziński offline — do czytania menu</li>
+          <li>Karta SIM na lotnisku w Tbilisi (Magti) — ok. 10 GEL za 10 GB</li>
+          <li>Revolut lub N26 — 0% prowizji przy płatnościach w GEL</li>
+          <li>Bolt — taksówki, znacznie tańsze niż w Polsce</li>
+          <li><strong>Svaneti — Mestia ma WiFi i 4G</strong>, w Ushguli zasięg słaby</li>
+        </ul>
+      </div>
+
+      <div class="prac-card">
+        <div class="prac-icon">🌡️</div>
+        <div class="prac-title">Sierpień w Gruzji</div>
+        <ul class="prac-items">
+          <li>Tbilisi i Kartli: 35–38°C. Kapelusz i krem SPF50+ obowiązkowe!</li>
+          <li>Kazbegi (2200 m): 18–22°C w dzień, 10–12°C wieczorami. Kurtka niezbędna.</li>
+          <li><strong>Svaneti — Mestia (1500 m): 20–26°C w dzień, 10–14°C nocą.</strong> Lekka kurtka wieczorem.</li>
+          <li><strong>Ushguli (2100 m): 15–22°C dzień, 7–12°C noc.</strong> Możliwe poranne przymrozki!</li>
+          <li>Wybrzeże: 28–32°C, wilgotno. Woda ok. 24–26°C.</li>
+          <li>Zachodnia Gruzja: możliwe gwałtowne burze popołudniowe. <strong>W Svaneti: w razie ulewy droga do Ushguli może stać się chwilowo nieprzejezdna</strong> — sprawdźcie prognozę dzień wcześniej u gospodarza.</li>
+          <li>1 EUR ≈ 2,9 GEL. Kurs stabilny od lat.</li>
+        </ul>
+      </div>
+
+      <div class="prac-card">
+        <div class="prac-icon">💊</div>
+        <div class="prac-title">Zdrowie i bezpieczeństwo</div>
+        <ul class="prac-items">
+          <li>Nie pić wody z kranu w Tbilisi i Batumi. Mestia OK (górska), Ushguli ze źródła. W Borjomi pijcie z parku — to ta słynna woda mineralna!</li>
+          <li>DEET 30%+ przeciw komarom — szczególnie wieczorami w Tbilisi i na wybrzeżu</li>
+          <li>Tabletki na chorobę lokomocyjną (Aviomarin) — kręte drogi górskie! Mestia → Ushguli (D10) = podwójna dawka.</li>
+          <li><strong>Ubezpieczenie z min. 50 000€ pokrycia leczenia ORAZ helikopterowej ewakuacji górskiej</strong> (Signal Iduna, Hestia — pakiet „Trekking" lub „Górski"). Na Chalaadi i w Ushguli karetka długo dociera.</li>
+          <li>Apteczka: plastry, środki przeciwbólowe, antybiotyk szerokospektralny (recepta!), elektrolity, leki na biegunkę</li>
+          <li>Numer alarmowy: 112 — policja i pogotowie, działa w całej Gruzji</li>
+        </ul>
+      </div>
+
+      <div class="prac-card">
+        <div class="prac-icon">👨‍👩‍👧‍👦</div>
+        <div class="prac-title">Dla Waszej Rodziny</div>
+        <ul class="prac-items">
+          <li><strong>Gergeti — sedanem po asfalcie</strong> (droga otwarta od 2018, parkingi pod kościołem). Dzieci uniknite 2h marszu pod górę. Jeśli stan drogi zły — Delica z wioski 40 GEL/os.</li>
+          <li>Hity dla dzieci: <strong>wieże Mestii i Ushguli</strong> (jak z bajki!), Jaskinia Prometeusza (rejs łódką), Sataplia (dinozaury), Martwili (rejs), <strong>lodowiec Chalaadi (dotknąć lodu!)</strong>, park w Borjomi (kolejka wąskotorowa), <strong>rafting na Aczaristskali</strong> (i opcjonalnie Aragwi w D7)</li>
+          <li><strong>Rafting:</strong> jeden pewny + jeden opcjonalny. <strong>Aczaristskali</strong> (Dzień 15) — klasa II–III, prawdziwy górski spływ, 10+ — to jest ten „właściwy" rafting wyjazdu. <strong>Aragwi</strong> (Dzień 7, wariant B) — klasa II w sierpniu, łagodny, do decyzji na miejscu. Operatorzy zapewniają cały sprzęt.</li>
+          <li><strong>Svaneti dla dzieci:</strong> Mestia ma WiFi, kawiarnie — komfort. Ushguli „wioska na końcu świata" ale wśród dnia turyści są — nie pusto. Hatsvali kolejka krzesełkowa — powolna, dzieci się nie boją.</li>
+          <li><strong>Winnica z dziećmi:</strong> u Baii Zofia dostanie sok winogronowy lub świeży moszcz, plus piwnice qvevri to dla dzieci frajda</li>
+          <li><strong>Chinkali w Pasanauri (D4) — powiedzcie dzieciom zasady wcześniej:</strong> bierze się palcami za czubek („kudi"), nadgryza bok, wypija gorący sok, zjada resztę, a twardy czubek zostawia na talerzu. Widelcem to obraza. Na koniec liczy się kudi — kto zjadł najwięcej</li>
+          <li>Gruzini uwielbiają dzieci — spodziewajcie się zaproszeń i poczęstunków!</li>
+          <li>W klasztorach: ramiona i kolana zakryte. Chustki i spódniczki na miejscu.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ BUDGET ═══════════════ -->
+<section id="budzet" class="budget-section">
+  <div class="wrap">
+    <div class="eyebrow">Finanse</div>
+    <h2 class="section-title">Orientacyjny Budżet</h2>
+    <p class="section-intro">Gruzja jest jednym z najtańszych krajów w Europie. Obiad dla 4 osób z winem w dobrej restauracji to ok. 17–24€.</p>
+    <table class="budget-table">
+      <thead>
+        <tr>
+          <th style="width:35%">Kategoria</th>
+          <th>Szczegóły</th>
+          <th style="width:18%;text-align:right">Koszt łączny</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>🏠 Noclegi (4 os.)</strong></td><td>~95€ średnia/noc × 16 nocy + doba przylotowa w Tbilisi (4 doby Tbilisi · 3 Stepancminda · 1 Baia's Wine · 3 Mestia · 2 Kutaisi · 3 Batumi · 1 Borjomi)</td><td style="text-align:right">~1 520€</td></tr>
+        <tr><td><strong>🚗 Toyota Corolla RentMotors ✅</strong></td><td>14 dni fix — <strong>525 USD ≈ 480€</strong> (Discover Cars, rezerwacja D013804085). Odbiór 4.08 10:00 TBS → zwrot 18.08 16:00 TBS. W cenie VAT, CDW, TPL, Theft, drugi kierowca, unlimited mileage.</td><td style="text-align:right">~480€</td></tr>
+        <tr><td><strong>🛡 Full Coverage (opcja)</strong></td><td>Discover Cars, rekomendowane — pokrycie szyb, opon, karoserii, podwozia, kluczyków, lockoutu (bez tego udział własny do 1 635 PLN/szkoda)</td><td style="text-align:right">~80–100€</td></tr>
+        <tr><td><strong>🚙 Lokalne 4×4 z kierowcą (2×)</strong></td><td>Truso (D6) + <strong>Ushguli (D10)</strong> — z parkingu w Stepancmindzie i Mestii. Gergeti D5 sedanem po asfalcie.</td><td style="text-align:right">~185€</td></tr>
+        <tr><td><strong>⛽ Paliwo</strong></td><td>~1 950 km, ok. 0,50€/litr (sedan C-klasy ~7 l/100 km)</td><td style="text-align:right">~140€</td></tr>
+        <tr><td><strong>🍷 Winnica — Baia's Wine</strong></td><td>Degustacja + kolacja + nocleg u Baii w Imeretii (D7)</td><td style="text-align:right">~70–130€</td></tr>
+        <tr><td><strong>🥟 Obiad na chinkali w Pasanauri</strong></td><td>D4, 4 osoby z napojami</td><td style="text-align:right">~120–180 GEL ≈ 40–60€</td></tr>
+        <tr><td><strong>🍽️ Jedzenie (4 os.)</strong></td><td>50€/dzień × 17 dni (bez winnic z lunchem)</td><td style="text-align:right">~800€</td></tr>
+        <tr><td><strong>🎟️ Wstępy i wycieczki</strong></td><td>Prometeusz, Martwili, Sataplia, Uplistsikhe, Muzeum Svaneti, Chazhashi Ushguli, Muzeum Narodowe, parki</td><td style="text-align:right">~250€</td></tr>
+        <tr><td><strong>🚣 Rafting Aragwi (4 os.) — ⚖️ opcjonalny</strong></td><td>Rodzinny spływ klasy II w Pasanauri (Dzień 7, wariant B) — 40 GEL/os. u lokalnego operatora</td><td style="text-align:right">160 GEL ≈ 55€</td></tr>
+        <tr><td><strong>🚣 Rafting Aczaristskali (4 os.)</strong></td><td>Górski spływ klasy II–III w Adżarii z transferem i lunchem (Dzień 15)</td><td style="text-align:right">~400€</td></tr>
+        <tr><td><strong>🛍️ Pamiątki i inne</strong></td><td>Wino, churchkhela, ceramika, pamiątki ze Svaneti</td><td style="text-align:right">~200€</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2"><strong>RAZEM (bez lotów)</strong></td>
+          <td style="text-align:right"><span class="budget-hi">~4 510€</span></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p style="margin-top:16px;font-size:13.5px;color:var(--muted);line-height:1.7">
+      <strong>Auto liczone realistycznie:</strong> Toyota Corolla z RentMotors (525 USD fix, rezerwacja D013804085) + Full Coverage rekomendowane + paliwo + lokalne 4×4 na Truso i Ushguli (Gergeti sedanem po asfalcie). Foteliki niepotrzebne (Zofia 152 cm). Kaucja 450 USD na karcie Marka — zwracana po zwrocie auta. Loty już opłacone (LOT YPIYJR, 6 657 PLN ≈ 1 540€). <strong>Łączny budżet z lotami: ok. 6 050€</strong> na całą rodzinę czteroosobową przez 17 dni.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-flag">🇬🇪</div>
+  <div class="ft-title">Gruzja 2026</div>
+  <div class="ft-sub">Plan podróży przygotowany z myślą o rodzinie Marków · zaktualizowany 26.07.2026</div>
+  <div class="ft-geo">გამარჯობა!</div>
+  <div><em>Witajcie w Gruzji! Powodzenia i smacznych chinkali 🥟</em></div>
+  <div style="margin-top:24px;font-size:11px;opacity:.35">Zdjęcia: Wikimedia Commons (CC BY-SA) · Plan v2 (Svaneti) · Maj 2026</div>
+</footer>
+
+<!-- ═══════════════ LEAFLET MAP SCRIPT ═══════════════ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function(){
+  if (typeof L === 'undefined') return;
+
+  // PINS (miejsca) — coords [lat, lng]
+  var stops = {
+    tbilisi:     {name:'Tbilisi (D1-3 baza + D17 koniec)', coords:[41.6938,44.8015], color:'#E07B39', top10:10, top10label:'Narikala + Abanotubani'},
+    mtskheta:    {name:'Mtskheta (UNESCO)', coords:[41.8458,44.7203], color:'#4A90D9'},
+    pasanauri:   {name:'Pasanauri — obiad na chinkali (D4)', coords:[42.3517,44.6883], color:'#4A90D9'},
+    ananuri:     {name:'Ananuri (twierdza D4)', coords:[42.1609,44.7028], color:'#4A90D9'},
+    gudauri:     {name:'Gudauri · Pomnik Przyjaźni (D4)', coords:[42.4767,44.4844], color:'#4A90D9', top10:7, top10label:'Pomnik Przyjaźni o zachodzie'},
+    kazbegi:     {name:'Stepancminda · Kazbegi (D4-6 baza)', coords:[42.6587,44.6418], color:'#4A90D9', top10:3, top10label:'Gergeti Trinity z widokiem na Kazbek'},
+    aragwi:      {name:'Rafting Aragwi (Pasanauri, D7 — opcja)', coords:[42.3460,44.7517], color:'#0A7B8C'},
+    uplistsikhe: {name:'Uplistsikhe (skalne miasto D7)', coords:[42.0023,44.2099], color:'#4ECDC4'},
+    kutaisi:     {name:'Kutaisi (D11-12 baza)', coords:[42.2667,42.7000], color:'#4ECDC4', top10:9, top10label:'Sataplia (dinozaury)'},
+    baias:       {name:"Baia's Wine — Baghdati (D7 nocleg!)", coords:[42.0833,42.8333], color:'#7A1E3E', top10:8, top10label:"Baia's Wine — nocleg + degustacja"},
+    zugdidi:     {name:'Zugdidi (transit)', coords:[42.5088,41.8709], color:'#7A1E3E'},
+    mestia:      {name:'Mestia · Svaneti (D8-10 baza)', coords:[43.0383,42.7286], color:'#7A1E3E', top10:2, top10label:'Mestia + Chalaadi'},
+    ushguli:     {name:'Ushguli (UNESCO, D10)', coords:[42.9213,43.0144], color:'#7A1E3E', top10:1, top10label:'Ushguli — UNESCO + Shkhara'},
+    martwili:    {name:'Kanion Martwili (D11)', coords:[42.4193,42.3801], color:'#4ECDC4', top10:5, top10label:'Kanion Martwili'},
+    prometheus:  {name:'Jaskinia Prometeusza (D13)', coords:[42.3825,42.5825], color:'#4ECDC4', top10:4, top10label:'Jaskinia Prometeusza'},
+    kvariati:    {name:'Batumi — Heart of Boulvard (D13-15 baza)', coords:[41.6478,41.6360], color:'#26C6DA'},
+    batumi:      {name:'Batumi — bulwar / Stare Miasto (D14)', coords:[41.6520,41.6390], color:'#26C6DA'},
+    botaniczny:  {name:'Ogród Botaniczny Batumi (D14)', coords:[41.6917,41.7036], color:'#26C6DA'},
+    aczaristskali:{name:'Rafting Aczaristskali (D15)', coords:[41.6083,41.9472], color:'#0A7B8C', top10:6, top10label:'Rafting Aczaristskali'},
+    borjomi:     {name:'Borjomi (D16)', coords:[41.8417,43.3776], color:'#7CB342'},
+    gori:        {name:'Gori (transit D7)', coords:[41.9847,44.1086], color:'#777'}
+  };
+
+  // Routing dzień po dniu — każdy dzień to lista pinów po kolei + osobny kolor
+  // Kolory dni — wyraźnie rozróżnialne (rainbow + accents)
+  var days = [
+    {day:'D4', date:'5.08 śr', color:'#FF6B6B', label:'Tbilisi→Stepancminda (Mccheta, Ananuri, Pasanauri, Gudauri)', stops:['tbilisi','mtskheta','ananuri','pasanauri','gudauri','kazbegi']},
+    {day:'D5', date:'6.08 czw', color:'#FFA94D', label:'Kazbegi: Gergeti + Dariali / Gveleti / Sno', stops:['kazbegi']},
+    {day:'D6', date:'7.08 pt', color:'#FFD43B', label:'Kazbegi: Truso (lokalny 4×4)', stops:['kazbegi']},
+    {day:'D7', date:'8.08 sob', color:'#845EF7', label:'Stepancminda→Baia\'s Wine — ⚖️ Uplistsikhe ALBO rafting w Pasanauri', stops:['kazbegi','aragwi','gori','uplistsikhe','baias']},
+    {day:'D8', date:'9.08 nd', color:'#5C7CFA', label:'Baia\'s→Mestia (przez Zugdidi)', stops:['baias','zugdidi','mestia']},
+    {day:'D9', date:'10.08 pn', color:'#51CF66', label:'Svaneti: Mestia + Chalaadi (lokalnie)', stops:['mestia']},
+    {day:'D10', date:'11.08 wt', color:'#20C997', label:'Ushguli daytrip (lokalny 4×4)', stops:['mestia','ushguli','mestia']},
+    {day:'D11', date:'12.08 śr', color:'#15AABF', label:'Mestia→Martwili→Kutaisi', stops:['mestia','zugdidi','martwili','kutaisi']},
+    {day:'D12', date:'13.08 czw', color:'#339AF0', label:'Kutaisi: Gelati, Sataplia (lokalnie)', stops:['kutaisi']},
+    {day:'D13', date:'14.08 pt', color:'#E64980', label:'Kutaisi→Prometeusz→Batumi', stops:['kutaisi','prometheus','kvariati']},
+    {day:'D14', date:'15.08 sob', color:'#F783AC', label:'Batumi: Botaniczny + plaża + bulwar', stops:['kvariati','botaniczny','batumi','kvariati']},
+    {day:'D15', date:'16.08 nd', color:'#0CA678', label:'Rafting Aczaristskali (bus operatora)', stops:['kvariati','aczaristskali','kvariati']},
+    {day:'D16', date:'17.08 pn', color:'#FAB005', label:'Batumi→Borjomi (przez Kutaisi)', stops:['kvariati','kutaisi','borjomi']},
+    {day:'D17', date:'18.08 wt', color:'#868E96', label:'Borjomi→TBS Airport', stops:['borjomi','tbilisi']}
+  ];
+
+  var map = L.map('georgia-map', {
+    scrollWheelZoom: false,
+    zoomControl: true,
+    attributionControl: true
+  }).setView([42.2, 43.6], 7);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OSM</a> · © <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  map.on('click', function(){ map.scrollWheelZoom.enable(); });
+  map.on('mouseout', function(){ map.scrollWheelZoom.disable(); });
+
+  // Funkcja rysująca rzeczywistą drogę przez OSRM
+  function drawDayRoute(d) {
+    if (d.stops.length < 2) {
+      // Brak przejazdu (np. D6 cały dzień w Truso z lokalnym przewodnikiem) — pokaż tylko kropkę na pinie
+      return;
+    }
+    // Najpierw rysujemy prostą polilinię (fallback, gdyby OSRM zawiódł)
+    var simpleCoords = d.stops.map(function(s){ return stops[s].coords; });
+    var fallbackLine = L.polyline(simpleCoords, {
+      color: d.color, weight: 4, opacity: 0.4, dashArray: '6,8'
+    }).addTo(map);
+    fallbackLine.bindTooltip(d.day + ' (' + d.date + ') — ' + d.label, {sticky:true});
+
+    // Próba OSRM dla rzeczywistych dróg
+    var coordStr = d.stops.map(function(s){
+      var c = stops[s].coords;
+      return c[1].toFixed(5) + ',' + c[0].toFixed(5);
+    }).join(';');
+    var url = 'https://router.project-osrm.org/route/v1/driving/' + coordStr + '?overview=full&geometries=geojson';
+
+    fetch(url)
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if (!data || !data.routes || !data.routes[0]) return;
+        var route = data.routes[0].geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+        map.removeLayer(fallbackLine);
+        var realLine = L.polyline(route, {
+          color: d.color, weight: 4.5, opacity: 0.85, lineJoin: 'round', lineCap: 'round'
+        }).addTo(map);
+        var km = (data.routes[0].distance/1000).toFixed(0);
+        var h = (data.routes[0].duration/3600).toFixed(1);
+        realLine.bindTooltip(d.day + ' (' + d.date + ') — ' + d.label + '<br><strong>' + km + ' km · ' + h + ' h jazdy</strong>', {sticky:true});
+      })
+      .catch(function(){ /* fallback line already on map */ });
+  }
+
+  // Rysuj wszystkie dni
+  days.forEach(drawDayRoute);
+
+  // Markery (piny) — z indywidualnym numerem dnia i top10 badge
+  Object.keys(stops).forEach(function(id){
+    var s = stops[id];
+    var isTop = !!s.top10;
+    var size  = isTop ? 40 : 28;
+    var anchor = size/2;
+
+    var pinHtml;
+    if (isTop) {
+      pinHtml =
+        '<div style="position:relative;width:'+size+'px;height:'+size+'px;">' +
+          '<div style="background:'+s.color+';color:#fff;width:'+size+'px;height:'+size+'px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(212,175,55,.55),0 0 0 3px #D4AF37,0 0 0 5px #fff;">📍</div>' +
+          '<div style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#D4AF37 0%,#B8860B 100%);color:#2C1810;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:Inter,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.35);border:1.5px solid #fff;">'+s.top10+'</div>' +
+        '</div>';
+    } else {
+      pinHtml = '<div style="background:'+s.color+';color:#fff;width:'+size+'px;height:'+size+'px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,.35);border:2.5px solid #fff;">📍</div>';
+    }
+
+    var icon = L.divIcon({
+      className: isTop ? 'georgia-pin georgia-pin-top10' : 'georgia-pin',
+      html: pinHtml,
+      iconSize: [size,size],
+      iconAnchor: [anchor,anchor],
+      popupAnchor: [0,-anchor-2]
+    });
+
+    var topBadge = isTop
+      ? '<div style="margin-bottom:6px;display:inline-block;background:linear-gradient(135deg,#D4AF37 0%,#B8860B 100%);color:#2C1810;font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:30px;text-transform:uppercase;">🏆 TOP 10 · #'+s.top10+'</div><br>'
+      : '';
+    var topLabelLine = isTop
+      ? '<br><span style="color:#B8860B;font-size:11px;font-weight:600;">› '+s.top10label+'</span>'
+      : '';
+
+    L.marker(s.coords, {icon: icon, zIndexOffset: isTop ? 1000 : 0})
+      .addTo(map)
+      .bindPopup(topBadge + '<strong>'+s.name+'</strong>'+topLabelLine);
+  });
+
+  // Lotnisko TBS
+  var airport = L.divIcon({
+    className: 'georgia-airport',
+    html: '<div style="background:#0D2438;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid #fff;">✈</div>',
+    iconSize: [26,26],
+    iconAnchor: [13,13],
+    popupAnchor: [0,-14]
+  });
+  L.marker([41.6692, 44.9547], {icon: airport})
+    .addTo(map)
+    .bindPopup('<strong>Lotnisko Tbilisi (TBS)</strong><br><span style="color:#666;font-size:12px;">Wylot 1.08 i przylot 18.08</span>');
+
+  // Dopasowanie widoku
+  var allCoords = [];
+  Object.values(stops).forEach(function(s){ allCoords.push(s.coords); });
+  map.fitBounds(L.latLngBounds(allCoords).pad(0.08));
+
+  // Legenda dni (drugi panel pod mapą, dynamicznie wstawiony)
+  var legend = document.createElement('div');
+  legend.style.cssText = 'margin-top:24px;background:#fff;border:1px solid #E8E2D8;border-radius:10px;padding:18px 22px;box-shadow:0 1px 3px rgba(0,0,0,.04)';
+  legend.innerHTML = '<div style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#C85A1A;font-weight:700;margin-bottom:14px">🎨 Drogi przejazdu — dzień po dniu</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;font-size:12.5px;line-height:1.5">' +
+    days.map(function(d){
+      return '<div style="display:flex;align-items:center;gap:10px">' +
+        '<div style="width:36px;height:4px;background:'+d.color+';border-radius:2px;flex-shrink:0"></div>' +
+        '<div><strong style="color:#0D2438">' + d.day + '</strong> <span style="color:#888;font-size:11px">'+d.date+'</span><br><span style="color:#666;font-size:11.5px">'+d.label+'</span></div>' +
+      '</div>';
+    }).join('') +
+    '</div>' +
+    '<div style="margin-top:14px;font-size:11px;color:#888;font-style:italic">Drogi pobierane z OSRM (OpenStreetMap routing) — rzeczywiste trasy po drogach. Kropkowane = fallback gdyby OSRM nie odpowiedział.</div>';
+  document.querySelector('.map-wrapper').parentNode.insertBefore(legend, document.querySelector('.map-legend'));
+})();
+</script>
+
+</body>
+</html>
